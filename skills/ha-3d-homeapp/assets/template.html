@@ -9,7 +9,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
 aside{padding:26px 12px;background:#07080bb0;display:flex;flex-direction:column;gap:18px}
-.wx{padding:0 12px}.wx b{font-size:17px}.wx div{display:flex;gap:12px;align-items:center;margin-top:4px}.wx strong{font-size:44px;font-weight:300;line-height:1}.wx small,small{color:var(--mut);font-size:13px}
+.wx{padding:0 12px}.wx b{font-size:17px}.wx div{display:flex;gap:12px;align-items:center;margin-top:4px}.wx strong{flex:none;font-size:44px;font-weight:300;line-height:1}.wx small,small{color:var(--mut);font-size:13px}
 nav{display:grid;gap:2px}nav button{display:grid;grid-template-columns:26px 1fr;gap:14px;align-items:center;padding:8px 12px;border-radius:10px;min-height:52px}
 nav button[aria-current]{background:#ffffff17}nav b{display:block;font-weight:600;line-height:1.25}nav small{display:block}nav button:disabled{opacity:.38;cursor:default}
 svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -34,7 +34,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:16p
 .note{color:var(--mut);font-size:13px;margin:18px 0 0;text-align:center}.w{color:var(--bad)}.g{color:var(--ok)}
 @media(max-width:860px){#app{display:block;padding-bottom:84px}aside{padding:18px 16px 0;background:none}.wx{padding:0}.clock{display:none}
 nav{position:fixed;z-index:5;inset:auto 0 0 0;grid-auto-flow:column;grid-auto-columns:1fr;background:#12131a;padding:6px 6px max(8px,env(safe-area-inset-bottom))}nav button{display:grid;grid-template-columns:1fr;justify-items:center;gap:3px;padding:6px 0}nav button:disabled,nav small{display:none}nav b{font-size:13px}
-main{padding:18px 16px}#stage{margin:14px -8px 4px}.sim{order:9;margin-top:20px}.sim label{width:100%}.sim input{flex:1}.sim .seg{width:100%}.sim .seg button{flex:1;padding:8px 4px;text-align:center}.phone{display:grid;gap:0;margin-bottom:14px}.acts{gap:0;justify-content:space-between}.acts button{min-width:0;flex:1;padding:10px 2px;font-size:13px}.rn{font-size:19px;stroke-width:4px}}
+main{padding:18px 16px}#stage{margin:14px -8px 4px}.sim{order:9;margin-top:20px}.sim label{width:100%}.sim input{flex:1}.sim .seg{width:100%}.sim .seg button{flex:1;padding:8px 4px;text-align:center}.phone{display:grid;gap:0;margin-bottom:14px}.acts{gap:0;justify-content:space-between}.acts button{min-width:0;flex:1;padding:10px 2px;font-size:13px}.rn{stroke-width:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><canvas id="rain" aria-hidden="true"></canvas><div id="app"><aside>
 <div class="wx"><b id="hn"></b><div><strong id="ot"></strong><small><span id="wt"></span><br><span id="d"></span></small></div></div><nav id="nav"></nav></aside><main id="m"></main></div>

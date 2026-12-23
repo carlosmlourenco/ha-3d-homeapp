@@ -4,15 +4,20 @@
 (() => {
 const H = window.HOUSE, KM = 7, KZ = 3.6, PXU = 8, ROOF = 13;
 const TEXT = {
- en: {home:'Home', rooms:'Rooms', apt:'Inside', bld:'Building', hour:'Time', now:'Now', blinds:'Blinds', sun:'Sun', partly:'Clouds', cloudy:'Overcast', rain:'Rain', on:'Light on', off:'Light off', nOn:'lights on', openB:'Open blinds', closeB:'Close blinds', lightsOff:'Lights off', clean:'Clean', stop:'Stop', openG:'Open garage', closeG:'Close garage', blindAt:'blinds', nowAt:'Now', heating:'Heating', cooling:'Cooling', acOff:'Off', lower:'Lower', raise:'Raise', note:'Mockup. The buttons only change this page.', noGl:'This browser cannot draw the 3D view (WebGL2 is missing).'},
- pt: {home:'Casa', rooms:'Divisões', apt:'Interior', bld:'Prédio', hour:'Hora', now:'Agora', blinds:'Estores', sun:'Sol', partly:'Nuvens', cloudy:'Nublado', rain:'Chuva', on:'Luz ligada', off:'Luz desligada', nOn:'com luz', openB:'Abrir estores', closeB:'Fechar estores', lightsOff:'Apagar luzes', clean:'Aspirar', stop:'Parar', openG:'Abrir garagem', closeG:'Fechar garagem', blindAt:'estore', nowAt:'Agora', heating:'A aquecer', cooling:'A arrefecer', acOff:'Desligado', lower:'Baixar', raise:'Subir', note:'Mockup. Os botões só mudam esta página.', noGl:'Este browser não consegue desenhar a vista 3D (falta WebGL2).'}
+ en: {home:'Home', rooms:'Rooms', apt:'Inside', bld:'Building', house:'Outside', hour:'Time', now:'Now', blinds:'Blinds', sun:'Sun', partly:'Clouds', cloudy:'Overcast', rain:'Rain', on:'Light on', off:'Light off', nOn:'lights on', openB:'Open blinds', closeB:'Close blinds', lightsOff:'Lights off', clean:'Clean', stop:'Stop', openG:'Open garage', closeG:'Close garage', blindAt:'blinds', nowAt:'Now', heating:'Heating', cooling:'Cooling', acOff:'Off', lower:'Lower', raise:'Raise', note:'Mockup. The buttons only change this page.', noGl:'This browser cannot draw the 3D view (WebGL2 is missing).'},
+ pt: {home:'Casa', rooms:'Divisões', apt:'Interior', bld:'Prédio', house:'Exterior', hour:'Hora', now:'Agora', blinds:'Estores', sun:'Sol', partly:'Nuvens', cloudy:'Nublado', rain:'Chuva', on:'Luz ligada', off:'Luz desligada', nOn:'com luz', openB:'Abrir estores', closeB:'Fechar estores', lightsOff:'Apagar luzes', clean:'Aspirar', stop:'Parar', openG:'Abrir garagem', closeG:'Fechar garagem', blindAt:'estore', nowAt:'Agora', heating:'A aquecer', cooling:'A arrefecer', acOff:'Desligado', lower:'Baixar', raise:'Subir', note:'Mockup. Os botões só mudam esta página.', noGl:'Este browser não consegue desenhar a vista 3D (falta WebGL2).'}
 };
 const T = {...(TEXT[(H.lang || 'en').slice(0, 2)] || TEXT.en), ...(H.text || {})};
+// A home has one floor (rooms, walls, items... at the top level) or a list of them in `floors`.
+const FLOORS = H.floors || [{name:T.apt, rooms:H.rooms, walls:H.walls, items:H.items, outside:H.outside, covered:H.covered, callouts:H.callouts, custom:H.custom, robot:H.robot}];
+H.rooms = Object.assign({}, ...FLOORS.map(f => f.rooms));
+const cur = () => FLOORS[S.floor], here = r => r in cur().rooms, cids = () => Object.keys(cur().rooms);
+const HOUSE_VIEW = H.building?.type == 'house', HAS_GARAGE = !!(H.building?.garage || (H.building?.openings || []).some(o => o.type == 'garage')), ROBOT = FLOORS.some(f => f.robot);
 const ids = Object.keys(H.rooms), lit = ids.filter(r => H.rooms[r].lamp);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ---------- state ----------
-const S = {lights:{}, blinds:{}, weather:'partly', hour:null, cleaning:false, garage:false, page:'home', view:'apt'};
+const S = {lights:{}, blinds:{}, weather:'partly', hour:null, cleaning:false, garage:false, page:'home', view:'apt', floor:0};
 for (const r of lit) S.lights[r] = !!H.rooms[r].on;
 for (const r of ids) if (H.rooms[r].blind != null) S.blinds[r] = H.rooms[r].blind;
 S.ac = (H.pages || []).flatMap(p => p.ac || []).map(a => ({...a}));
@@ -43,6 +48,11 @@ const mesh = () => {
    c = hex(c); const B = 28, p = t => [Math.cos(2*Math.PI*t/B), Math.sin(2*Math.PI*t/B)];
    for (let j = 0; j < B; j++) { const [a0,b0] = p(j), [a1,b1] = p(j+1), q = [[x+a0*r,y+b0*r,z0],[x+a1*r,y+b1*r,z0],[x+a1*r1,y+b1*r1,z1],[x+a0*r1,y+b0*r1,z1]], n = [[a0,b0,0],[a1,b1,0],[a1,b1,0],[a0,b0,0]];
     [0,1,2,0,2,3].forEach(t => V(q[t], n[t], c, m, k)); [[x,y,z1],q[3],q[2]].forEach(t => V(t, [0,0,1], c, m, k)); }
+  },
+  // flat polygon with any slope: corners in order, facing up unless a normal is given
+  poly(pts, c, m = 0, k = 1, n) {
+   c = hex(c); if (!n) { const [p, q, s] = pts, u = q.map((v, i) => v-p[i]), w = s.map((v, i) => v-p[i]); n = norm(cross(u, w)); if (n[2] < 0) n = n.map(v => -v); }
+   for (let i = 1; i < pts.length-1; i++) [pts[0], pts[i], pts[i+1]].forEach(p => V(p, n, c, m, k));
   }};
 };
 
@@ -88,7 +98,8 @@ const FURNITURE = {
   if (o.screen !== false) { p.box(p.W*.3, .08, .95, p.W*.75, .12, 1.75, DARK); p.box(p.W*.49, .08, .78, p.W*.56, .15, 1, '#30333a'); }
   if (o.chair !== false) { const u = p.W*.52, v = p.D+.25; p.soft(u-.2, v-.18, .42, u+.2, v+.18, .58, '#1c1d21', .35, 10); p.soft(u-.18, v+.12, .55, u+.18, v+.2, 1.35, '#1c1d21', .35, 10); p.cyl(u, v, .02, .05, .45, '#4a4d55'); p.cyl(u, v, .15, .03, .08, DARK); } },
  table(p, o) { const c = o.color || OAK, l = o.legs || c, m = o.plain ? 0 : 1; if (o.round) { p.soft(0, 0, .7, p.W, p.D, .78, c, .85, m); p.cyl(p.W/2, p.D/2, .05, 0, .72, l); p.cyl(p.W/2, p.D/2, .25, 0, .04, l); } else { p.box(0, 0, .74, p.W, p.D, .82, c, m); for (const u of [.01, p.W-.08]) for (const v of [.01, p.D-.08]) p.box(u, v, 0, u+.07, v+.07, .74, l, m); }
-  const n = o.chairs || 0, cc = o.chairColor || WHITE, long = Math.max(0, n - (n > 4 ? 2 : 0)), per = Math.ceil(long/2); for (let i = 0; i < long; i++) { const u = (Math.floor(i/2)+.5)*p.W/per; i % 2 ? chairAt(p, u, p.D+.13, 0, -1, cc, OAK) : chairAt(p, u, -.13, 0, 1, cc, OAK); } if (n > 4) { chairAt(p, -.13, p.D/2, 1, 0, cc, OAK); chairAt(p, p.W+.13, p.D/2, -1, 0, cc, OAK); }
+  if (o.sides) for (const t of [.29, .71]) { const c = o.chairColor || WHITE; chairAt(p, t*p.W, -.13, 0, 1, c, OAK); chairAt(p, t*p.W, p.D+.13, 0, -1, c, OAK); chairAt(p, -.13, t*p.D, 1, 0, c, OAK); chairAt(p, p.W+.13, t*p.D, -1, 0, c, OAK); }
+  const n = o.sides ? 0 : o.chairs || 0, cc = o.chairColor || WHITE, long = Math.max(0, n - (n > 4 ? 2 : 0)), per = Math.ceil(long/2); for (let i = 0; i < long; i++) { const u = (Math.floor(i/2)+.5)*p.W/per; i % 2 ? chairAt(p, u, p.D+.13, 0, -1, cc, OAK) : chairAt(p, u, -.13, 0, 1, cc, OAK); } if (n > 4) { chairAt(p, -.13, p.D/2, 1, 0, cc, OAK); chairAt(p, p.W+.13, p.D/2, -1, 0, cc, OAK); }
   if (o.bowl) { p.cyl(p.W/2, p.D/2, .12, .82, .87, '#2e4a3c'); p.soft(p.W/2-.07, p.D/2-.07, .84, p.W/2+.07, p.D/2+.07, 1.05, o.bowl, 1); } },
  coffeeTable: (p, o) => { p.soft(0, 0, .42, p.W, p.D, .5, o.color || OAK, o.round === false ? .1 : .75, 1); for (const [u, v] of [[.22,.3],[.78,.3],[.5,.8]]) p.cyl(p.W*u, p.D*v, .022, 0, .45, OAK); },
  counter(p, o) { const c = o.color || '#d0a066', t = o.top || GRANITE, m = o.plain ? 0 : 1, W = p.W - (o.tall ? .6 : 0); p.box(0, 0, 0, W, p.D-.02, .85, c, m); p.box(0, 0, .85, W, p.D, .9, t, 11); for (let u = .6; u < W-.1; u += .6) p.box(u-.005, p.D-.02, .05, u+.005, p.D-.01, .82, '#7d6b52');
@@ -106,15 +117,33 @@ const FURNITURE = {
   for (let i = 0; i < 34; i++) { const t = i/34, a = i*2.4, q = r*(.96*(1-t)+.1), z = .33+t*1.65, u = r+Math.cos(a)*q, v = r+Math.sin(a)*q; i % 2 ? p.soft(u-.03, v-.03, z-.055, u+.03, v+.03, z+.055, '#b81f24', 1) : p.box(u-.013, v-.013, z-.025, u+.013, v+.013, z+.025, '#ffd592', 3, 2.2); } p.soft(r-.06, r-.06, 2.1, r+.06, r+.06, 2.36, '#e2c98c', 1.6); },
  lift(p) { p.box(0, 0, -.39, p.W, p.D, 1.85, '#b9b6af', 7); p.box(0, 0, 1.85, p.W, p.D, 1.88, '#4a4d57'); p.box(p.W*.08, p.D, 0, p.W*.92, p.D+.03, 1.65, '#8d9299'); for (const u of [.1, .51]) p.box(p.W*u, p.D+.03, 0, p.W*(u+.39), p.D+.045, 1.6, '#c3c8ce'); },
  door(p, o) { p.box(-.05, 0, 0, p.W+.05, p.D, 2.05, o.frame || '#5b3a22'); p.box(0, -.01, 0, p.W, p.D+.02, 1.98, o.color || OAK, 1); p.soft(p.W-.12, p.D, .9, p.W-.05, p.D+.1, 1.02, '#b99a5b', 1); },
- robot(p, o) { p.soft(0, 0, 0, p.W, .22, o.dockHeight || 1, o.color || DARK, .15); }
+ robot(p, o) { p.soft(0, 0, 0, p.W, .22, o.dockHeight || 1, o.color || DARK, .15); },
+ // stairs climb from the front to the back. `down` is the same stairwell seen from the floor above, walking down towards the front
+ stairs(p, o) { const n = Math.max(3, Math.round(p.D/.28)), t = p.D/n, c = o.color || '#c08c56', dim = k => '#' + [1,3,5].map(i => Math.round(parseInt(c.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+  for (let i = 0; i < n; i++) o.down ? p.box(0, i*t, .01, p.W, (i+1)*t-.03, .03, dim(1-.75*i/n), 1) : p.box(0, p.D-(i+1)*t, 0, p.W, p.D-i*t, (i+1)*.17, c, 1); },
+ rail(p, o) { const h = o.h || .9; p.box(0, 0, 0, p.W, p.D, h, '#bcd0d8', 9, .35); p.box(0, -.01, h, p.W, p.D+.01, h+.04, o.color || '#2c2f34'); },
+ fireplace(p, o) { p.box(0, 0, 0, p.W, p.D, o.h || 1.15, o.color || '#77726a', 7); p.box(.1, p.D, .28, p.W-.1, p.D+.015, .85, DARK); if (o.lit !== false) p.box(.22, p.D+.015, .32, p.W-.22, p.D+.03, .48, '#ff8a3c', 3, 2.2); },
+ barbecue(p, o) { p.box(0, 0, 0, p.W, p.D, .88, o.color || '#5b5d61', 7); p.box(p.W*.3, .06, .88, p.W*.7, p.D-.06, .93, DARK); if (o.lit) p.box(p.W*.34, .12, .93, p.W*.66, p.D-.12, .95, '#ff7a2e', 3, 1.4); },
+ lounger(p, o) { p.box(0, 0, .15, p.W, p.D, .3, o.frame || OAK, 1); p.soft(.03, .4, .26, p.W-.03, p.D, .42, o.color || '#f3f1ec', .3, 10); p.soft(.03, 0, .28, p.W-.03, .55, .75, o.color || '#f3f1ec', .4, 10); },
+ car(p, o) { const c = o.color || '#7d8894', W = p.W, D = p.D; p.soft(0, 0, .18, W, D, .9, c, .26); p.soft(W*.07, D*.17, .7, W*.93, D*.74, 1.4, '#12151b', .42); p.soft(W*.13, D*.24, 1.18, W*.87, D*.64, 1.45, c, .4);
+  for (const v of [.11, .73]) for (const u of [-.03, W-.2]) { p.soft(u, D*v, 0, u+.23, D*v+.65, .65, '#0b0c0e', .75); } for (const u of [.12, W-.5]) { p.soft(u, D-.2, .52, u+.38, D+.01, .7, '#eef1f5', .5); p.soft(u, -.01, .55, u+.38, .15, .7, '#c2241d', .5); } },
+ bicycle(p, o) { const c = o.color || '#d2622e', u = p.W/2, D = p.D; for (const v of [0, D-.64]) p.soft(u-.02, v, 0, u+.02, v+.64, .66, DARK, 1); p.box(u-.02, .3, .36, u+.02, D-.34, .42, c); p.box(u-.02, .55, .4, u+.02, .6, .95, c); p.box(u-.02, .55, .78, u+.02, D-.42, .83, c); p.box(u-.2, D-.47, .95, u+.2, D-.42, 1, DARK); p.soft(u-.06, .45, .93, u+.06, .72, 1.01, DARK, .5); },
+ treadmill(p, o) { const c = o.color || '#26282d'; p.box(0, 0, 0, p.W, p.D, .2, c); p.box(.07, .1, .2, p.W-.07, p.D-.05, .22, '#4a4d55'); p.box(0, 0, .2, p.W, .07, 1.25, c); p.box(.05, -.03, 1.1, p.W-.05, .1, 1.45, DARK); },
+ exerciseBike(p, o) { const u = p.W/2, D = p.D; p.box(u-.06, 0, 0, u+.06, D, .14, '#26282d'); p.soft(u-.06, 0, .12, u+.06, D*.5, .75, o.color || STEEL, .9); p.box(u-.03, .22, .7, u+.03, .28, 1.12, '#4a4d55'); p.box(u-.15, .2, 1.1, u+.15, .26, 1.16, DARK); p.box(u-.03, D*.68, .1, u+.03, D*.72, .95, '#4a4d55'); p.soft(u-.12, D*.55, .92, u+.12, D*.87, 1.04, DARK, .5); },
+ pool(p, o) { const b = o.border ?? .3; p.box(0, 0, -.25, p.W, p.D, .06, o.edge || '#e4e1d9', 7); p.box(b, b, .02, p.W-b, p.D-b, .09, o.color || '#2f93bd', NIGHT > .3 ? 3 : 9, NIGHT > .3 ? .5 : 1); if (o.steps !== false) for (let i = 0; i < 3; i++) p.box(b, b+.1+i*.33, .05, b+Math.min(1.5, p.W/3), b+.35+i*.33, .11, '#8fc6da'); },
+ tree(p, o) { const r = p.W/2, h = o.h || 4, k = o.greens || ['#4b6a3d','#56763f','#3f5c37']; p.cyl(r, r, Math.max(.06, r*.08), 0, h*.6, '#5b4634'); for (let i = 0; i < 9; i++) { const a = i*2.4, e = r*(.45+(i%3)*.1), q = r*.5, z = h-r*1.1+(i%4)*r*.2; p.soft(r+Math.cos(a)*q-e, r+Math.sin(a)*q-e, z-e, r+Math.cos(a)*q+e, r+Math.sin(a)*q+e, z+e, k[i%3], 1, 10); } },
+ shrub: (p, o) => p.soft(0, 0, -.1, p.W, p.D, o.h || p.W*.75, o.color || '#4b6a3d', .9, 10),
+ stone: (p, o) => p.soft(0, 0, -.05, p.W, p.D, o.h || p.W*.5, o.color || '#9a9a96', .8, 7)
 };
+let NIGHT = 0; // set before drawing, for lit water and lamps
 
 function apartment() {
  const d = mesh(), f = mesh(), full = mesh(), roof = mesh(), wallC = H.wallColor || '#d9d5cc', capC = '#4a4d57', FL = {wood:['#c58f56',1], tile:['#cfc9bd',2], granite:[GRANITE,11], carpet:['#a9a296',10], concrete:['#a7a49e',7]};
  const floor = (q, kind, z = 0) => { const [c, m] = Array.isArray(kind) ? kind : FL[kind || 'wood']; d.box(q[0]*KM, q[1]*KM, -1.4, q[2]*KM, q[3]*KM, z, c, m); };
- for (const r of ids) for (const q of H.rooms[r].rects) { floor(q, H.rooms[r].floor); roof.box(q[0]*KM-.3, q[1]*KM-.3, ROOF, q[2]*KM+.3, q[3]*KM+.3, ROOF+.4, '#ffffff'); }
- for (const o of H.outside || []) floor(o.rect, o.floor || 'concrete', -.1);
- for (const w of H.walls) {
+ for (const r of cids()) for (const q of H.rooms[r].rects) { floor(q, H.rooms[r].floor); roof.box(q[0]*KM-.3, q[1]*KM-.3, ROOF, q[2]*KM+.3, q[3]*KM+.3, ROOF+.4, '#ffffff'); }
+ for (const q of cur().covered || []) roof.box(q[0]*KM, q[1]*KM, ROOF, q[2]*KM, q[3]*KM, ROOF+.4, '#ffffff');
+ for (const o of cur().outside || []) floor(o.rect, o.floor || 'concrete', -.1);
+ for (const w of cur().walls) {
   const hz = w.y != null, p = (hz ? w.y : w.x)*KM, t = (w.thick || .12)*KM/2, h = ({back:2.7, mid:.8, low:.36}[w.h] || w.h || .8)*KZ, c = w.color || wallC, tall = h > 2*KZ;
   const seg = (m, a, b, z0, z1, col, k = 0, al = 1, th = t) => { if (b-a < .01 || z1-z0 < .01) return; hz ? m.box(a, p-th, z0, b, p+th, z1, col, k, al) : m.box(p-th, a, z0, p+th, b, z1, col, k, al); };
   const wall = (a, b) => { seg(d, a, b, -.02, h, c); seg(d, a, b, h, h+.12, w.color || capC, 0, 1, t+.02); seg(full, a, b, 0, ROOF, c); };
@@ -129,15 +158,15 @@ function apartment() {
   }
   wall(s, w.to*KM+t);
  }
- for (const o of H.items || []) { const draw = FURNITURE[o.type]; if (!draw) { console.error('Unknown furniture type: ' + o.type); continue; } draw(frame(f, {w:.6, d:.6, ...o}), o, o.room && S.lights[o.room]); }
- if (H.custom) H.custom({box:(x0,y0,z0,x1,y1,z1,...r) => f.box(x0*KM,y0*KM,z0*KZ,x1*KM,y1*KM,z1*KZ,...r), soft:(x0,y0,z0,x1,y1,z1,...r) => f.soft(x0*KM,y0*KM,z0*KZ,x1*KM,y1*KM,z1*KZ,...r), cyl:(x,y,r,z0,z1,c,m,k,r1=r) => f.cyl(x*KM,y*KM,r*KM,z0*KZ,z1*KZ,c,m,k,r1*KM)}, S);
- if (H.robot) { const [x, y] = S.cleaning ? H.robot.cleaning : H.robot.dock; f.cyl(x*KM, y*KM, 1.25, .1, .7, H.robot.color || '#1b1c20'); f.cyl(x*KM, y*KM, .42, .7, .95, '#4a4d55'); }
- for (const r of lit) if (S.lights[r]) { const [x, y] = H.rooms[r].lamp; f.soft(x*KM-.8, y*KM-.8, 9.6, x*KM+.8, y*KM+.8, 10.6, '#ffd592', 1, 3, 4); }
+ for (const o of cur().items || []) { const draw = FURNITURE[o.type]; if (!draw) { console.error('Unknown furniture type: ' + o.type); continue; } draw(frame(f, {w:.6, d:.6, ...o}), o, o.room && S.lights[o.room]); }
+ if (cur().custom) cur().custom({box:(x0,y0,z0,x1,y1,z1,...r) => f.box(x0*KM,y0*KM,z0*KZ,x1*KM,y1*KM,z1*KZ,...r), soft:(x0,y0,z0,x1,y1,z1,...r) => f.soft(x0*KM,y0*KM,z0*KZ,x1*KM,y1*KM,z1*KZ,...r), cyl:(x,y,r,z0,z1,c,m,k,r1=r) => f.cyl(x*KM,y*KM,r*KM,z0*KZ,z1*KZ,c,m,k,r1*KM)}, S);
+ if (cur().robot) { const [x, y] = S.cleaning ? cur().robot.cleaning : cur().robot.dock; f.cyl(x*KM, y*KM, 1.25, .1, .7, cur().robot.color || '#1b1c20'); f.cyl(x*KM, y*KM, .42, .7, .95, '#4a4d55'); }
+ for (const r of lit.filter(here)) if (S.lights[r]) { const [x, y] = H.rooms[r].lamp; f.soft(x*KM-.8, y*KM-.8, 9.6, x*KM+.8, y*KM+.8, 10.6, '#ffd592', 1, 3, 4); }
  const g = mesh(), b = bounds(); g.box(b.c[0]-100, b.c[1]-100, -1.6, b.c[0]+100, b.c[1]+100, -1.5, '#000000', 8);
- const flat = fn => ids.flatMap(r => H.rooms[r].rects.map(() => fn(r)));
- return {draw:[...g.a, ...d.a, ...f.a], full:[...full.a, ...f.a], roof:roof.a, c:b.c, r:b.r, rects:ids.flatMap(r => H.rooms[r].rects.map(q => q.map(v => v*KM))), day:flat(r => r in S.blinds ? .12+.88*S.blinds[r]/100 : H.rooms[r].daylight ?? .3), lit:flat(r => S.lights[r] ? 1 : 0), lamps:lit.filter(r => S.lights[r]).map(r => H.rooms[r].lamp.map(v => v*KM))};
+ const flat = fn => cids().flatMap(r => H.rooms[r].rects.map(() => fn(r)));
+ return {draw:[...g.a, ...d.a, ...f.a], full:[...full.a, ...f.a], roof:roof.a, c:b.c, r:b.r, rects:cids().flatMap(r => H.rooms[r].rects.map(q => q.map(v => v*KM))), day:flat(r => r in S.blinds ? .12+.88*S.blinds[r]/100 : H.rooms[r].daylight ?? .3), lit:flat(r => S.lights[r] ? 1 : 0), lamps:lit.filter(r => here(r) && S.lights[r]).map(r => H.rooms[r].lamp.map(v => v*KM))};
 }
-const bounds = () => { const q = [...ids.flatMap(r => H.rooms[r].rects), ...(H.outside || []).map(o => o.rect)], a = [0, 1].map(i => Math.min(...q.map(v => v[i]))*KM), b = [2, 3].map(i => Math.max(...q.map(v => v[i]))*KM); return {a, b, c:[(a[0]+b[0])/2, (a[1]+b[1])/2, 3], r:Math.hypot(b[0]-a[0], b[1]-a[1])/2+12}; };
+const bounds = () => { const q = [...cids().flatMap(r => H.rooms[r].rects), ...(cur().outside || []).map(o => o.rect)], a = [0, 1].map(i => Math.min(...q.map(v => v[i]))*KM), b = [2, 3].map(i => Math.max(...q.map(v => v[i]))*KM); return {a, b, c:[(a[0]+b[0])/2, (a[1]+b[1])/2, 3], r:Math.hypot(b[0]-a[0], b[1]-a[1])/2+12}; };
 
 // The building seen from the street. Metres here use 3.6 units in every direction.
 function building(night) {
@@ -160,22 +189,70 @@ function building(night) {
  return {draw:d.a, full:[], roof:[], c:[W/2, D/2+6, n*2], r:Math.hypot(W, D+20, n*FH)/2+22, rects:[], day:[], lit:[], lamps:night > .3 ? posts.map(x => [x, D+12]) : []};
 }
 
+// A detached house in its garden. Same x and y as the plan; z is measured from the ground floor. 3.6 units per metre in every direction.
+const GZ = -7;
+const slope = (q, x, y) => { const [x0,y0,x1,y1] = q.rect; if (!Array.isArray(q.z)) return q.z ?? 0; const t = q.along == 'y' ? (y-y0)/(y1-y0) : (x-x0)/(x1-x0); return q.z[0]+(q.z[1]-q.z[0])*Math.max(0, Math.min(1, t)); };
+function land(x, y) {
+ const t = H.building.terrain || {}; let z = t.level ?? -.1, sum = 0, w = 0;
+ for (const [a, b, h] of t.points || []) { const k = 1/((x-a)**2+(y-b)**2+.5); sum += h*k; w += k; } if (w) z = sum/w;
+ for (const f of t.flats || []) { const [a, b, c, e] = f.rect, d = Math.hypot(Math.max(a-x, 0, x-c), Math.max(b-y, 0, y-e)), k = 1-smooth(0, f.blend ?? 2, d); z += (f.z-z)*k; }
+ for (const q of H.building.drives || []) { const [a, b, c, e] = q.rect; if (x >= a && x <= c && y >= b && y <= e) z = slope(q, x, y)-.12; }
+ return z;
+}
+const site = () => H.building.site || (q => [Math.min(...q.map(v => v[0]))-5, Math.min(...q.map(v => v[1]))-3, Math.max(...q.map(v => v[2]))+5, Math.max(...q.map(v => v[3]))+6])(H.building.volumes.map(v => v.rect));
+const houseTop = () => Math.max(...H.building.volumes.map(v => v.z[1]), ...(H.building.roofs || []).map(v => v.z+(v.rise || v.h || .3)));
+function house(night) {
+ const B = H.building, K = KZ, d = mesh(), wallC = B.color || '#eceae4', trim = B.trim || '#2c2f34', ST = site();
+ const bx = (x0,y0,z0,x1,y1,z1,...q) => d.box(x0*K, y0*K, GZ+z0*K, x1*K, y1*K, GZ+z1*K, ...q), pt = (x, y, z) => [x*K, y*K, GZ+z*K];
+ // garden: `paving` only changes the colour of the ground, `drives` are slabs that may slope
+ const M0 = 12, X0 = Math.floor(ST[0]-M0), Y0 = Math.floor(ST[1]-M0), X1 = Math.ceil(ST[2]+M0), Y1 = Math.ceil(ST[3]+M0), q0 = .5, row = (X1-X0)/q0+1, hs = []; for (let j = 0; j <= (Y1-Y0)/q0; j++) for (let i = 0; i < row; i++) hs.push(land(X0+i*q0, Y0+j*q0));
+ for (let j = 0; j < (Y1-Y0)/q0; j++) for (let i = 0; i < row-1; i++) { const x = X0+i*q0, y = Y0+j*q0, g = j*row+i, pv = (B.paving || []).find(v => x+.25 > v.rect[0] && x+.25 < v.rect[2] && y+.25 > v.rect[1] && y+.25 < v.rect[3]);
+  d.poly([pt(x,y,hs[g]), pt(x+q0,y,hs[g+1]), pt(x+q0,y+q0,hs[g+row+1]), pt(x,y+q0,hs[g+row])], pv ? pv.color || '#a3a19b' : B.ground || '#587a3c', 8, 2, norm([(hs[g]-hs[g+1]+hs[g+row]-hs[g+row+1])/2/q0, (hs[g]-hs[g+row]+hs[g+1]-hs[g+row+1])/2/q0, 1])); }
+ for (const q of B.drives || []) { const [a, b, c, e] = q.rect, z = (x, y) => slope(q, x, y), col = q.color || '#aaa79f', m = q.material || 7; d.poly([pt(a,b,z(a,b)), pt(c,b,z(c,b)), pt(c,e,z(c,e)), pt(a,e,z(a,e))], col, m);
+  d.poly([pt(a,e,z(a,e)), pt(c,e,z(c,e)), pt(c,e,z(c,e)-.35), pt(a,e,z(a,e)-.35)], col, m, 1, [0,1,0]); d.poly([pt(c,b,z(c,b)), pt(c,e,z(c,e)), pt(c,e,z(c,e)-.35), pt(c,b,z(c,b)-.35)], col, m, 1, [1,0,0]); }
+ for (const q of B.slabs || []) bx(q.rect[0], q.rect[1], (q.z ?? 0)-(q.h ?? .3), q.rect[2], q.rect[3], q.z ?? 0, q.color || '#cfccc4', q.material || 2);
+ for (const w of B.walls || []) { const hz = w.y != null, t = (w.thick || .15)/2, n = Math.max(1, Math.round((w.to-w.from)/.5)), s = (w.to-w.from)/n, top = u => w.top ?? (hz ? land(u, w.y+(w.offset || 0)) : land(w.x+(w.offset || 0), u))+(w.h || 1), c = w.color || '#d8d5cd';
+  for (let i = 0; i < n; i++) { const a = w.from+i*s, b = a+s, za = top(a), zb = top(b), lo = Math.min(za, zb)-(w.h || 1)-.6, p = (u, k, z) => hz ? pt(u, w.y+k, z) : pt(w.x+k, u, z);
+   d.poly([p(a,-t,za), p(b,-t,zb), p(b,t,zb), p(a,t,za)], c, 7); d.poly([p(a,t,za), p(b,t,zb), p(b,t,lo), p(a,t,lo)], c, 7, 1, hz ? [0,1,0] : [1,0,0]); if (i == n-1) d.poly([p(b,-t,zb), p(b,t,zb), p(b,t,lo), p(b,-t,lo)], c, 7, 1, hz ? [1,0,0] : [0,1,0]); } }
+ // the house itself
+ for (const v of B.volumes) bx(v.rect[0], v.rect[1], v.z[0]-(v.z[0] ? 0 : .4), v.rect[2], v.rect[3], v.z[1], v.color || wallC, v.material || 0);
+ for (const v of B.roofs || []) { const o = v.overhang ?? (v.rise ? .4 : .1), [a, b, c, e] = [v.rect[0]-o, v.rect[1]-o, v.rect[2]+o, v.rect[3]+o], col = v.color || (v.rise ? '#6d4a40' : '#8b8d8f'), h = v.h || (v.rise ? .18 : .3);
+  if (!v.rise) { bx(a, b, v.z, c, e, v.z+h, col, 7); bx(a+.35, b+.35, v.z+h, c-.35, e-.35, v.z+h+.02, '#c9c6bd', 7); continue; }
+  const y = v.ridge == 'y', [m0, m1] = y ? [v.rect[0], v.rect[2]] : [v.rect[1], v.rect[3]], mid = (m0+m1)/2, k = v.rise/(mid-m0), eave = v.z-o*k, top = v.z+v.rise, [l0, l1] = y ? [b, e] : [a, c], [s0, s1] = y ? [a, c] : [b, e], p = (l, s, z) => y ? pt(s, l, z) : pt(l, s, z);
+  for (const s of [s0, s1]) { d.poly([p(l0,s,eave+h), p(l1,s,eave+h), p(l1,mid,top+h), p(l0,mid,top+h)], col, 6); d.poly([p(l0,s,eave), p(l1,s,eave), p(l1,s,eave+h), p(l0,s,eave+h)], trim, 0, 1, y ? [Math.sign(s-mid),0,0] : [0,Math.sign(s-mid),0]); d.poly([p(l1,s,eave), p(l1,mid,top), p(l1,mid,top+h), p(l1,s,eave+h)], trim, 0, 1, y ? [0,1,0] : [1,0,0]); }
+  for (const l of y ? [v.rect[1], v.rect[3]] : [v.rect[0], v.rect[2]]) d.poly([p(l,m0,v.z), p(l,m1,v.z), p(l,mid,top)], v.gable || wallC, 0, 1, y ? [0,1,0] : [1,0,0]); }
+ for (const v of B.pergolas || []) { const [a, b, c, e] = v.rect, z = v.z ?? 2.7, w = v.color || '#9a6a3c'; for (const y of [b, e-.12]) bx(a, y, z-.2, c, y+.12, z, w, 1); for (let x = a; x <= c-.05; x += v.step || .5) bx(x, b, z, x+.09, e, z+.14, w, 1); for (const x of [a, c-.12]) for (const y of v.posts == 'front' ? [e-.12] : [b, e-.12]) bx(x, y, -.3, x+.12, y+.12, z-.2, w, 1); }
+ // openings on the two sides the camera sees: s (facing +y) and e (facing +x). `at` is where that wall stands
+ for (const o of B.openings || []) { const E = o.side == 'e', [z0, z1] = o.z || [.9, 2.2], f = (k0, a, b, y0, y1, k1, ...q) => E ? bx(o.at+k0, a, y0, o.at+k1, b, y1, ...q) : bx(a, o.at+k0, y0, b, o.at+k1, y1, ...q), a = o.from, b = o.to, on = o.room && S.lights[o.room], frame = o.frame || trim;
+  if (o.type == 'garage') { f(0, a, b, z0, z1, .03, '#0c0d10'); if (S.garage) f(.03, a+.1, b-.1, z0+.05, z1-.3, .05, '#ffc676', 3, .35+night*.5); for (let z = S.garage ? z1-.45 : z0; z < z1-.05; z += .42) f(.04, a+.03, b-.03, z, Math.min(z1, z+.39), .1, o.color || '#b4b8be', 5); continue; }
+  if (o.type == 'door') { f(0, a-.08, b+.08, z0, z1+.08, .04, frame); f(.03, a, b, z0, z1, .09, o.color || '#9a6a3c', 1); f(.09, b-.2, b-.14, z0+.85, z0+1.25, .14, '#c9cdd2'); continue; }
+  const op = S.blinds[o.room] ?? 100, n = o.panes || Math.max(1, Math.round((b-a)/1.1)); f(0, a-.06, b+.06, z0-.06, z1+.06, .04, frame); f(.03, a, b, z0, z1, .06, on ? '#ffc676' : '#1c2836', on ? 3 : 9, on ? .5+night*1.2 : 1); for (let i = 1; i < n; i++) f(.03, a+(b-a)*i/n-.03, a+(b-a)*i/n+.03, z0, z1, .08, frame); if (op < 100) f(.06, a, b, z1-(1-op/100)*(z1-z0), z1, .1, '#c9cacc', 5, 1); }
+ // furniture types work outdoors too. They stand on the ground unless they have a z
+ const s = K/KM, at = z => ({box:(x0,y0,z0,x1,y1,z1,...q) => d.box(x0*s,y0*s,GZ+z*K+z0,x1*s,y1*s,GZ+z*K+z1,...q), soft:(x0,y0,z0,x1,y1,z1,...q) => d.soft(x0*s,y0*s,GZ+z*K+z0,x1*s,y1*s,GZ+z*K+z1,...q), cyl:(x,y,r,z0,z1,c,m,k,r1=r) => d.cyl(x*s,y*s,r*s,GZ+z*K+z0,GZ+z*K+z1,c,m,k,r1*s)});
+ for (const o of B.items || []) { const draw = FURNITURE[o.type], q = {w:.6, d:.6, ...o}; if (!draw) { console.error('Unknown furniture type: ' + o.type); continue; } const {z, ...rest} = o; draw(frame(at(z ?? land(q.x+q.w/2, q.y+q.d/2)+((B.drives || []).some(v => q.x+q.w/2 > v.rect[0] && q.x+q.w/2 < v.rect[2] && q.y+q.d/2 > v.rect[1] && q.y+q.d/2 < v.rect[3]) ? .12 : 0)), q), rest, o.room && S.lights[o.room]); }
+ if (B.custom) B.custom({box:bx, soft:(x0,y0,z0,x1,y1,z1,...q) => d.soft(x0*K,y0*K,GZ+z0*K,x1*K,y1*K,GZ+z1*K,...q), cyl:(x,y,r,z0,z1,c,m,k,r1=r) => d.cyl(x*K,y*K,r*K,GZ+z0*K,GZ+z1*K,c,m,k,r1*K)}, S);
+ const R = Math.hypot(ST[2]-ST[0], ST[3]-ST[1])/2*K;
+ return {draw:d.a, full:[], roof:[], c:[(ST[0]+ST[2])/2*K, (ST[1]+ST[3])/2*K, 0], r:R+30, fade:(R+5)/.95, lampZ:2.2, rects:[], day:[], lit:[], lamps:night > .3 ? (B.lamps || []).map(v => v.map(q => q*K)) : []};
+}
+
 // ---------- projection shared by the 3D view and the labels ----------
-const P = (x, y, z = 0) => [(x-y)*.866*PXU, (x+y)*.46*PXU - z*PXU], M = (x, y, z = 0) => S.view == 'apt' ? P(x*KM, y*KM, z*KZ) : P(x*KZ, y*KZ, z*KZ);
+const P = (x, y, z = 0) => [(x-y)*.866*PXU, (x+y)*.46*PXU - z*PXU], M = (x, y, z = 0) => S.view == 'apt' ? P(x*KM, y*KM, z*KZ) : P(x*KZ, y*KZ, z*KZ+(HOUSE_VIEW ? GZ : 0));
 const mobile = () => innerWidth <= 860;
-const calls = () => ((S.view == 'apt' ? H.callouts : H.building.callouts) || []).filter(c => !c.room || H.rooms[c.room]);
+const calls = () => ((S.view == 'apt' ? cur().callouts : H.building.callouts) || []).filter(c => !c.room || H.rooms[c.room]);
 function viewBox() {
  let q; if (S.view == 'apt') { const {a, b} = bounds(); q = [[a[0],a[1]],[b[0],a[1]],[a[0],b[1]],[b[0],b[1]]].flatMap(([x,y]) => [P(x,y,-2), P(x,y,x==b[0]||y==b[1] ? 2 : 10.5)]); }
+ else if (HOUSE_VIEW) { const [x0, y0, x1, y1] = site(), t = houseTop(), v = H.building.volumes; q = [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y]) => M(x, y, land(x, y))).concat(v.flatMap(({rect:[a,b,c,e], z}) => [M(a,b,Math.max(z[1],z[1] > t/2 ? t : 0)), M(c,b,z[1]), M(a,e,z[1])])); }
  else { const B = H.building, W = B.width*KZ, D = (B.depth||5.5)*KZ, h = B.floors*9+2; q = [P(0,0,h), P(W,0,h), P(0,D,h), P(W,D,h), P(-14,D+18,-7), P(W+14,D+18,-7), P(W+14,D*.4,4), P(-14,D*.7,4)]; }
  if (!mobile()) for (const c of calls()) { const [x, y] = M(...c.at); q.push([x+(c.left ? -190 : 190), y-(c.lift ?? 90)-24], [x, y-(c.lift ?? 90)+24]); }
  const pad = mobile() ? 14 : 24, x0 = Math.min(...q.map(v => v[0]))-pad, y0 = Math.min(...q.map(v => v[1]))-pad; return [x0, y0, Math.max(...q.map(v => v[0]))+pad-x0, Math.max(...q.map(v => v[1]))+pad-y0];
 }
 const val = (v, ...a) => typeof v == 'function' ? v(S, ...a) : v ?? '';
-const bearingUp = () => S.view == 'apt' ? H.bearing-90 : H.building.faces+180; // compass bearing of the -y axis
+const bearingUp = () => S.view == 'apt' || HOUSE_VIEW ? H.bearing-90 : H.building.faces+180; // compass bearing of the -y axis
 function overlay() {
  let o = ''; const vb = viewBox();
- if (S.view == 'apt') { for (const r of lit) o += `<g data-room="${r}" tabindex="0" role="button" aria-pressed="${S.lights[r]}" aria-label="${esc(H.rooms[r].name)}">` + H.rooms[r].rects.map(([a,b,c,d]) => `<polygon points="${[[a,b],[c,b],[c,d],[a,d]].map(q => M(...q).map(v => v.toFixed(1)).join()).join(' ')}" fill="transparent"/>`).join('') + '</g>';
-  for (const r of ids) { const R = H.rooms[r], q = R.rects[0], [x, y] = M(...(R.label || R.lamp || [(q[0]+q[2])/2, (q[1]+q[3])/2])); if (!(mobile() && R.small)) o += `<text class="rn" x="${x}" y="${y}">${esc(R.name)}</text>`; } }
+ if (S.view == 'apt') { for (const r of lit.filter(here)) o += `<g data-room="${r}" tabindex="0" role="button" aria-pressed="${S.lights[r]}" aria-label="${esc(H.rooms[r].name)}">` + H.rooms[r].rects.map(([a,b,c,d]) => `<polygon points="${[[a,b],[c,b],[c,d],[a,d]].map(q => M(...q).map(v => v.toFixed(1)).join()).join(' ')}" fill="transparent"/>`).join('') + '</g>';
+  const fs = mobile() ? ` style="font-size:${(11.5*vb[2]/(innerWidth-16)).toFixed(1)}px"` : '';
+  for (const r of cids()) { const R = H.rooms[r], q = R.rects[0], [x, y] = M(...(R.label || R.lamp || [(q[0]+q[2])/2, (q[1]+q[3])/2])); if (!(mobile() && R.small)) o += `<text class="rn"${fs} x="${x}" y="${y}">${esc(R.name)}</text>`; } }
  if (!mobile()) { for (const c of calls()) { const [x, y] = M(...c.at), ly = y-(c.lift ?? 90), up = ly < y, k = c.left ? -9 : 9, a = c.left ? 'end' : 'start', tone = {ok:'#5fe39a', warm:'#ffbe5c'}[val(c.tone)] || '#eef0f5'; o += `<g pointer-events="none"><path d="M${x} ${y}V${up ? ly-14 : ly+20}" stroke="#ffffff80"/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/><text class="ct" x="${x+k}" y="${ly}" fill="${tone}" text-anchor="${a}">${esc(val(c.title))}</text><text class="cs" x="${x+k}" y="${ly+18}" text-anchor="${a}">${esc(val(c.sub))}</text></g>`; }
   const cx = vb[0]+40, cy = vb[1]+vb[3]-50, f = (b, k) => { const t = (b-bearingUp())*Math.PI/180, [u, v] = P(Math.sin(t)*k, -Math.cos(t)*k); return [cx+u, cy+v]; }; o += `<g pointer-events="none"><polygon points="${f(0,4.2)} ${f(90,1.1)} ${f(270,1.1)}" fill="#ff5b4d"/><polygon points="${f(180,4.2)} ${f(90,1.1)} ${f(270,1.1)}" fill="#ffffffb0"/><text class="cs" x="${f(0,6)[0]}" y="${f(0,6)[1]+5}" text-anchor="middle">N</text></g>`; }
  return `<svg viewBox="${vb.join(' ')}" role="group" aria-label="${esc(H.name)}">${o}</svg>`;
@@ -237,8 +314,8 @@ function resize() { const q = viewBox(), w = Math.min(1800, Math.round(cv.client
  for (const k of ['tmp','acc']) if (E[k]) { gl.deleteTexture(E[k].t); gl.deleteFramebuffer(E[k].f); if (E[k].r) gl.deleteRenderbuffer(E[k].r); } E.tmp = make(true); E.acc = make(false); return true; }
 const lightMatrix = (d, c, r) => { const x = norm(cross(Math.abs(d[2]) > .95 ? [1,0,0] : [0,0,1], d)), y = cross(d, x), k = 1/r; return new Float32Array([x[0]*k,y[0]*k,-d[0]*k,0, x[1]*k,y[1]*k,-d[1]*k,0, x[2]*k,y[2]*k,-d[2]*k,0, -dot(x,c)*k,-dot(y,c)*k,dot(d,c)*k,1]); };
 const halton = (i, b) => { let f = 1, r = 0; for (i++; i > 0; i = Math.floor(i/b)) { f /= b; r += f*(i%b); } return r; };
-function render() { const z = light(); backdrop(z); if (!E || !cv.isConnected || !resize()) { job.z = z; return; } const night = 1-z.day, key = JSON.stringify([S.view, S.lights, S.blinds, S.cleaning, S.garage, night > .3, S.view == 'apt' ? 0 : night.toFixed(1), when().getMonth()]);
- if (key != job.key) { const s = S.view == 'apt' ? apartment() : building(night); if (s.rects.length > 24) throw Error('Too many room rectangles: the limit is 24'); for (const k in E.vao) { const o = E.vao[k]; gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(s[k]), gl.STATIC_DRAW); o.n = s[k].length/11; s[k] = 0; } job.s = s; job.key = key; }
+function render() { const z = light(); backdrop(z); if (!E || !cv.isConnected || !resize()) { job.z = z; return; } const night = 1-z.day, key = JSON.stringify([S.view, S.floor, S.lights, S.blinds, S.cleaning, S.garage, night > .3, S.view == 'apt' ? 0 : night.toFixed(1), when().getMonth()]);
+ if (key != job.key) { const s = (NIGHT = night, S.view == 'apt') ? apartment() : HOUSE_VIEW ? house(night) : building(night); if (s.rects.length > 24) throw Error('Too many room rectangles: the limit is 24'); for (const k in E.vao) { const o = E.vao[k]; gl.bindBuffer(gl.ARRAY_BUFFER, o.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(s[k]), gl.STATIC_DRAW); o.n = s[k].length/11; s[k] = 0; } job.s = s; job.key = key; }
  job.z = z; job.n = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, E.acc.f); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); if (!raf) raf = requestAnimationFrame(loop); }
 function pass(i) {
  const {s, z} = job, dr = (...k) => k.forEach(q => { const o = E.vao[q]; if (o.n) { gl.bindVertexArray(o.v); gl.drawArrays(gl.TRIANGLES, 0, o.n); } }), apt = S.view == 'apt'; gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
@@ -246,10 +323,10 @@ function pass(i) {
  const a = halton(i,2)*6.283, e = .035*Math.sqrt(halton(i,3)), D = norm([z.D[0]+Math.cos(a)*e, z.D[1]+Math.sin(a)*e, z.D[2]+e*.3]), cz = halton(i,5)*.96+.04, sz = Math.sqrt(1-cz*cz), ph = halton(i,7)*6.283, Kd = [sz*Math.cos(ph), sz*Math.sin(ph), cz], sM = lightMatrix(D, s.c, s.r), kM = lightMatrix(Kd, s.c, s.r), roofed = apt && i%2 == 0;
  const shadow = (k, f) => { const m = E.sm[k]; gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, m.z, m.z); gl.clear(gl.DEPTH_BUFFER_BIT); f(); };
  gl.useProgram(E.dir.p); shadow(0, () => { gl.uniformMatrix4fv(E.dir.u('u'), false, sM); roofed ? dr('full','roof') : dr('draw'); }); shadow(1, () => { gl.uniformMatrix4fv(E.dir.u('u'), false, kM); dr('draw'); });
- const nl = s.lamps.length, lp = nl ? s.lamps[i%nl] : [0,0], l = [lp[0]+(halton(i,11)-.5)*2, lp[1]+(halton(i,13)-.5)*2, apt ? 11.6 : 4.2]; if (nl) { gl.useProgram(E.lamp.p); shadow(2, () => { gl.uniform3fv(E.lamp.u('l'), l); gl.uniform1f(E.lamp.u('t'), 4); dr(apt ? 'full' : 'draw'); }); }
+ const nl = s.lamps.length, lp = nl ? s.lamps[i%nl] : [0,0], l = [lp[0]+(halton(i,11)-.5)*2, lp[1]+(halton(i,13)-.5)*2, apt ? 11.6 : s.lampZ || 4.2]; if (nl) { gl.useProgram(E.lamp.p); shadow(2, () => { gl.uniform3fv(E.lamp.u('l'), l); gl.uniform1f(E.lamp.u('t'), 4); dr(apt ? 'full' : 'draw'); }); }
  gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, E.tmp.f); gl.viewport(0, 0, E.w, E.h); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
  const u = E.main.u, sw = apt ? (roofed ? 2 : .5) : 1; gl.useProgram(E.main.p); E.sm.forEach((t, k) => { gl.activeTexture(gl.TEXTURE0+k); gl.bindTexture(gl.TEXTURE_2D, t.t); }); ['sT','kT','lT'].forEach((n, k) => gl.uniform1i(u(n), k));
- gl.uniform4fv(u('vb'), E.vb); gl.uniform2f(u('dz'), s.c[0]+s.c[1], s.r*2.2+40); gl.uniform3f(u('gc'), s.c[0], s.c[1], s.r); gl.uniform2f(u('jt'), (halton(i,2)-.5)*2/E.w, (halton(i,3)-.5)*2/E.h); gl.uniformMatrix4fv(u('sM'), false, sM); gl.uniformMatrix4fv(u('kM'), false, kM);
+ gl.uniform4fv(u('vb'), E.vb); gl.uniform2f(u('dz'), s.c[0]+s.c[1], s.r*2.2+40); gl.uniform3f(u('gc'), s.c[0], s.c[1], s.fade || s.r); gl.uniform2f(u('jt'), (halton(i,2)-.5)*2/E.w, (halton(i,3)-.5)*2/E.h); gl.uniformMatrix4fv(u('sM'), false, sM); gl.uniformMatrix4fv(u('kM'), false, kM);
  const v3 = {sD:D, sC:z.C.map(v => v*sw), kD:Kd, kC:z.K, amb:z.K.map(v => v*.22), lP:l, lC:[1,.7,.4].map(v => v*(apt ? 1.5 : 1.1)*nl)}; for (const k in v3) gl.uniform3fv(u(k), v3[k]); gl.uniform2f(u('lK'), 4, 1); gl.uniform1i(u('nr'), s.rects.length); if (s.rects.length) { gl.uniform4fv(u('rc[0]'), s.rects.flat()); gl.uniform1fv(u('dy[0]'), s.day); gl.uniform1fv(u('lt[0]'), s.lit); } gl.uniform1f(u('fr'), i); gl.uniform1f(u('wet'), S.weather == 'rain' ? 1 : 0); dr('draw');
  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, E.acc.f); gl.useProgram(E.add.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.tmp.t); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
 }
@@ -266,10 +343,10 @@ const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d
 const act = (a, i, t, on) => `<button data-a="${a}" class="${on ? 'on' : ''}">${icon(i)}<span>${t}</span></button>`, kv = ([a, b, c]) => `<div class="kv"><span>${esc(a)}</span><span class="${c || ''}">${esc(val(b))}</span></div>`;
 const pages = () => [{id:'home', icon:'home', title:T.home, sub:val(H.status)}, {id:'rooms', icon:'bulb', title:T.rooms, sub:`${nOn()} ${T.nOn}`}, ...(H.pages || []).map((p, i) => ({id:'p'+i, icon:p.icon, title:p.title, sub:val(p.sub), page:p}))];
 function homePage() { const vb = viewBox(), b = blindAvg(), hasB = Object.keys(S.blinds).length; const h = when();
- return head(T.home, val(H.status)) + (H.building ? `<div><span class="seg">${[['apt',T.apt],['bld',T.bld]].map(([k, t]) => `<button data-v="${k}" aria-pressed="${S.view == k}">${t}</button>`).join('')}</span></div>` : '') +
+ return head(T.home, val(H.status)) + (H.building || FLOORS.length > 1 ? `<div><span class="seg">${[...FLOORS.map((f, i) => ['f'+i, f.name]), ...(H.building ? [['bld', HOUSE_VIEW ? T.house : T.bld]] : [])].map(([k, t]) => `<button data-v="${k}" aria-pressed="${(S.view == 'bld' ? 'bld' : 'f'+S.floor) == k}">${t}</button>`).join('')}</span></div>` : '') +
  `<div class="sim"><label>${T.hour} <input id="hr" type="range" min="0" max="23.75" step=".25" value="${S.hour ?? h.getHours()+h.getMinutes()/60}"><b class="t"></b></label><button data-now="1" ${S.hour == null ? 'disabled' : ''}>${T.now}</button>${hasB ? `<label>${T.blinds} <input id="bl" type="range" min="0" max="100" step="5" value="${b}"><b id="blv">${b}%</b></label>` : ''}<span class="seg">${Object.keys(SKY).map(k => `<button data-w="${k}" aria-pressed="${S.weather == k}">${T[k]}</button>`).join('')}</span></div>` +
- `<div id="stage"><div id="scene" style="aspect-ratio:${vb[2]}/${vb[3]};--r:${vb[2]/vb[3]}">${overlay()}</div></div>${E ? '' : `<p class="note">${T.noGl}</p>`}<div class="acts">${H.building?.garage ? act('garage','garage', S.garage ? T.closeG : T.openG, S.garage) : ''}${hasB ? act('blinds','blind', b ? T.closeB : T.openB) : ''}${act('off','bulb', T.lightsOff, nOn())}${H.robot ? act('clean','robot', S.cleaning ? T.stop : T.clean, S.cleaning) : ''}</div>` +
- `<div class="phone card">${(H.callouts || []).map(c => kv([val(c.sub), val(c.title)])).join('')}</div><div class="row">${(H.cards || []).map(c => `<div class="card ${c.warn ? 'warn' : ''}"><small>${esc(c.title)}</small><div class="big">${esc(val(c.value))} <small>${esc(c.unit || '')}</small></div><small class="${c.warn ? 'w' : ''}">${esc(val(c.note))}</small></div>`).join('')}</div>`; }
+ `<div id="stage"><div id="scene" style="aspect-ratio:${vb[2]}/${vb[3]};--r:${vb[2]/vb[3]}">${overlay()}</div></div>${E ? '' : `<p class="note">${T.noGl}</p>`}<div class="acts">${HAS_GARAGE ? act('garage','garage', S.garage ? T.closeG : T.openG, S.garage) : ''}${hasB ? act('blinds','blind', b ? T.closeB : T.openB) : ''}${act('off','bulb', T.lightsOff, nOn())}${ROBOT ? act('clean','robot', S.cleaning ? T.stop : T.clean, S.cleaning) : ''}</div>` +
+ `<div class="phone card">${FLOORS.flatMap(f => f.callouts || []).map(c => kv([val(c.sub), val(c.title)])).join('')}</div><div class="row">${(H.cards || []).map(c => `<div class="card ${c.warn ? 'warn' : ''}"><small>${esc(c.title)}</small><div class="big">${esc(val(c.value))} <small>${esc(c.unit || '')}</small></div><small class="${c.warn ? 'w' : ''}">${esc(val(c.note))}</small></div>`).join('')}</div>`; }
 const roomsPage = () => head(T.rooms, `${nOn()} ${T.nOn}`) + `<div class="page row">${lit.map(r => `<button class="lamp ${S.lights[r] ? 'on' : ''}" data-room="${r}" aria-pressed="${S.lights[r]}"><span><b>${esc(H.rooms[r].name)}</b><small>${S.lights[r] ? T.on : T.off}${r in S.blinds ? ` · ${T.blindAt} ${S.blinds[r]}%` : ''}</small></span><span class="sw"></span></button>`).join('')}</div>`;
 const card = c => `<div class="card ${c.warn ? 'warn' : ''}"><small>${esc(c.title)}</small><div class="big">${esc(val(c.value))} <small>${esc(c.unit || '')}</small></div><small class="${c.warn ? 'w' : ''}">${esc(val(c.note))}</small></div>`;
 const acCard = a => { const i = S.ac.findIndex(q => q.name == a.name), q = S.ac[i], n = esc(q.name); return `<div class="card"><h2>${n}</h2><small>${T.nowAt} ${q.now}°</small><div class="ac"><button data-t="${i},-1" aria-label="${T.lower} ${n}">−</button><strong>${q.set}°</strong><button data-t="${i},1" aria-label="${T.raise} ${n}">+</button></div><button class="lamp ${q.on ? 'on' : ''}" data-ac="${i}" aria-pressed="${!!q.on}"><span>${q.on ? (q.set < q.now ? T.cooling : T.heating) : T.acOff}</span><span class="sw"></span></button></div>`; };
@@ -281,7 +358,7 @@ function draw() { const list = pages(), p = list.find(q => q.id == S.page) || li
  document.getElementById('nav').innerHTML = list.map(q => `<button data-p="${q.id}" ${q.id == p.id ? 'aria-current="page"' : ''}>${icon(q.icon)}<span><b>${esc(q.title)}</b><small>${esc(q.sub)}</small></span></button>`).join('');
  document.getElementById('m').innerHTML = (p.id == 'home' ? homePage() : p.id == 'rooms' ? roomsPage() : customPage(p.page)) + `<p class="note">${esc(H.note ?? T.note)}</p>`; tick(); const sc = document.getElementById('scene'); if (sc) sc.prepend(cv); paint(); }
 const setBlinds = v => { for (const r in S.blinds) S.blinds[r] = v; };
-const hit = e => { const b = e.target.closest('[data-now],[data-w],[data-p],[data-v],[data-a],[data-room],[data-t],[data-ac]'); if (!b) return; const d = b.dataset; if (d.now) S.hour = null; else if (d.w) S.weather = d.w; else if (d.p) { S.page = d.p; scrollTo(0, 0); } else if (d.v) S.view = d.v; else if (d.t) { const [i, k] = d.t.split(',').map(Number); S.ac[i].set = Math.max(16, Math.min(30, S.ac[i].set+k)); } else if (d.ac) S.ac[d.ac].on = !S.ac[d.ac].on; else if (d.room) S.lights[d.room] = !S.lights[d.room]; else if (d.a == 'garage') S.garage = !S.garage; else if (d.a == 'blinds') setBlinds(blindAvg() ? 0 : 100); else if (d.a == 'clean') S.cleaning = !S.cleaning; else for (const r of lit) S.lights[r] = false; draw(); };
+const hit = e => { const b = e.target.closest('[data-now],[data-w],[data-p],[data-v],[data-a],[data-room],[data-t],[data-ac]'); if (!b) return; const d = b.dataset; if (d.now) S.hour = null; else if (d.w) S.weather = d.w; else if (d.p) { S.page = d.p; scrollTo(0, 0); } else if (d.v) { S.view = d.v == 'bld' ? 'bld' : 'apt'; if (d.v != 'bld') S.floor = +d.v.slice(1); } else if (d.t) { const [i, k] = d.t.split(',').map(Number); S.ac[i].set = Math.max(16, Math.min(30, S.ac[i].set+k)); } else if (d.ac) S.ac[d.ac].on = !S.ac[d.ac].on; else if (d.room) S.lights[d.room] = !S.lights[d.room]; else if (d.a == 'garage') S.garage = !S.garage; else if (d.a == 'blinds') setBlinds(blindAvg() ? 0 : 100); else if (d.a == 'clean') S.cleaning = !S.cleaning; else for (const r of lit) S.lights[r] = false; draw(); };
 addEventListener('click', hit); addEventListener('keydown', e => { if ((e.key == 'Enter' || e.key == ' ') && e.target.matches('g[data-room]')) { e.preventDefault(); hit(e); } });
 addEventListener('input', e => { if (e.target.id == 'hr') { S.hour = +e.target.value; document.querySelector('[data-now]').disabled = false; } else if (e.target.id == 'bl') { setBlinds(+e.target.value); document.getElementById('blv').textContent = e.target.value+'%'; } else return; tick(); paint(); }); addEventListener('change', e => { if (e.target.id == 'bl') draw(); });
 let was = mobile(); addEventListener('resize', () => { if (mobile() != was) { was = mobile(); draw(); } }); setInterval(() => { tick(); if (S.hour == null && new Date().getMinutes()%5 == 0) paint(); }, 60000);

@@ -1,6 +1,6 @@
 # ha-3d-homeapp
 
-Your own home in 3D, for your Home Assistant dashboard. Give Claude a floor plan (a robot vacuum map is enough) and a few photos. You get a page in the style of the Tesla and Starlink apps, where the house reacts to:
+Your own home in 3D, for your Home Assistant dashboard. Give Claude a floor plan (a robot vacuum map is enough, an architect's PDF is better) and a few photos. You get a page in the style of the Tesla and Starlink apps, where the house reacts to:
 
 - the real position of the sun, day and night;
 - sun, clouds and rain;
@@ -12,6 +12,16 @@ Your own home in 3D, for your Home Assistant dashboard. Give Claude a floor plan
 [![Example home, inside](mockups/example-inside.png)](https://ha-3d-homeapp.cmflourenco.workers.dev/example-home)
 
 ![Example home, building at night in the rain](mockups/example-building.png)
+
+### Houses
+
+Several floors, a garden with its real slopes, a drive, a pool and a pitched or flat roof. This house is invented too: download [example-house.html](mockups/example-house.html) and open it in a browser.
+
+![Example house, outside](mockups/example-house-outside.png)
+
+![Example house, ground floor](mockups/example-house-ground.png)
+
+![Example house, first floor](mockups/example-house-first.png)
 
 ### Rooms
 
@@ -56,7 +66,7 @@ Claude asks for what is missing, shows a first version and corrects it with you.
 
 ## Without Claude
 
-Copy `skills/ha-3d-homeapp/assets/house.example.js`, describe your home using the [house format](skills/ha-3d-homeapp/references/house-format.md), then run:
+Copy `skills/ha-3d-homeapp/assets/house.example.js` for a flat, or `house.example-detached.js` for a house, describe your home using the [house format](skills/ha-3d-homeapp/references/house-format.md), then run:
 
 ```
 python3 skills/ha-3d-homeapp/scripts/build.py my-house.js my-home.html

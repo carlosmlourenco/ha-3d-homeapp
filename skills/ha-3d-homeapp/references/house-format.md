@@ -4,12 +4,14 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 
 ## Contents
 - [General](#general)
+- [Floors](#floors)
 - [Rooms](#rooms)
 - [Walls, windows and doors](#walls-windows-and-doors)
 - [Items](#items)
 - [Robot vacuum](#robot-vacuum)
 - [Callouts](#callouts)
 - [Building view](#building-view)
+- [Detached house](#detached-house)
 - [Cards and pages](#cards-and-pages)
 - [Custom shapes](#custom-shapes)
 
@@ -28,6 +30,19 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 
 Colours are always six-digit hex, such as `#d9d5cc`.
 
+## Floors
+
+A home on one level puts `rooms`, `walls`, `items`, `outside`, `covered`, `callouts`, `custom` and `robot` directly in `HOUSE`. With more levels, put them in `floors` instead, lowest first. The page gets one button per floor.
+
+```js
+floors: [
+ {name:'Ground floor', rooms:{...}, walls:[...], items:[...], callouts:[...]},
+ {name:'First floor',  rooms:{...}, walls:[...], items:[...]}
+]
+```
+
+Room ids must be different on every floor. All floors share the same x and y, so a wall that continues upstairs has the same numbers. The limit of 24 rectangles is per floor.
+
 ## Rooms
 
 `rooms` is an object. The key is the room id used elsewhere.
@@ -38,7 +53,7 @@ living: {name:'Living room', rects:[[3.4,3.6,10,8]], floor:'wood', lamp:[6.6,5.8
 
 | Field | Meaning |
 |---|---|
-| `rects` | One or more `[x0, y0, x1, y1]`. Use several for an L-shaped room. At most 24 in the whole house |
+| `rects` | One or more `[x0, y0, x1, y1]`. Use several for an L-shaped room. At most 24 per floor |
 | `floor` | `wood`, `tile`, `granite`, `carpet`, `concrete`, or `[colour, material]` |
 | `lamp` | `[x, y]` of the ceiling light. Without it the room cannot be switched on |
 | `on` | Light on at the start |
@@ -47,7 +62,7 @@ living: {name:'Living room', rects:[[3.4,3.6,10,8]], floor:'wood', lamp:[6.6,5.8
 | `label` | `[x, y]` for the name |
 | `small` | Hides the name on phones |
 
-`outside` lists floors outside the rooms, such as a balcony or landing: `{rect:[...], floor:'concrete'}`.
+`outside` lists floors outside the rooms, such as a balcony or landing: `{rect:[...], floor:'concrete'}`. `covered` lists rectangles under a roof but outside the rooms, `[x0, y0, x1, y1]`, such as a porch: they keep the high sun out.
 
 ## Walls, windows and doors
 
@@ -76,7 +91,7 @@ Sunlight enters through windows only, whatever height the walls are drawn at. Mi
 | `wardrobe`, `dresser`, `shelf` | `color`, `h`. Dresser: `tv:true`. Shelf: `empty:true`. Wardrobe: `plain:true` for painted, `top` |
 | `tv` | `color` of the unit |
 | `desk` | `color`, `legs`, `screen:false`, `chair:false` |
-| `table` | `color`, `legs`, `round`, `plain`, `chairs`, `chairColor`, `bowl` |
+| `table` | `color`, `legs`, `round`, `plain`, `chairs`, `chairColor`, `bowl`. `sides:2` puts two chairs on every side |
 | `coffeeTable` | `color`, `round:false` |
 | `counter` | `color`, `top`, `plain`, `tall:true`, `hob:false`, `sink:false` |
 | `fridge` | `color` |
@@ -89,6 +104,14 @@ Sunlight enters through windows only, whatever height the walls are drawn at. Mi
 | `christmasTree` | Shown in December only |
 | `lift`, `door` | Door: `color`, `frame` |
 | `robot` | Dock of the vacuum. `color`, `dockHeight` |
+| `stairs` | Climb from the front to the back, one step per 0.28 m of `d`. Draw only the first half or they hide the room behind. `down:true` on the floor above |
+| `rail` | Glass railing. `h`, `color` |
+| `fireplace` | `lit:false`, `h`, `color` |
+| `treadmill`, `exerciseBike` | `color` |
+| `car`, `bicycle` | `color`. `face` is where the front points |
+| `lounger`, `barbecue` | `color`. Barbecue: `lit` |
+| `pool` | `border`, `edge`, `color`, `steps:false`. Glows at night |
+| `tree`, `shrub`, `stone` | `h`, `color`. Tree: `greens`, a list of three colours |
 | `box`, `soft` | Anything else: `z`, `h`, `color`. `soft` has rounded edges |
 
 ## Robot vacuum
@@ -113,6 +136,33 @@ Optional. Positions along the front are in metres from its left edge, as seen fr
 | `door`, `garage` | Position of the door, and `[from, to]` of the garage |
 | `cars` | `{at, color, suv}` |
 | `callouts` | As above. `at` is `[along the front, depth, height]` |
+
+## Detached house
+
+`building: {type:'house', ...}` draws a house in its garden instead of a block of flats. It uses the same x and y as the plan. `z` is in metres from the ground floor, so a street below the house is negative. The camera sees the sides facing down (`s`) and right (`e`) on the plan. See `assets/house.example-detached.js`.
+
+| Field | Meaning |
+|---|---|
+| `site` | `[x0, y0, x1, y1]` of the garden to show. Without it, a margin around the house |
+| `color`, `trim`, `ground` | Walls, window frames, grass |
+| `volumes` | `{rect, z:[from, to], color, material}`: solid blocks. Leave a gap for a porch or a covered balcony. `material:6` is brick |
+| `roofs` | `{rect, z, overhang, color}` is flat. Add `rise` and `ridge:'x'` or `'y'` for a pitched one |
+| `openings` | `{side:'s' or 'e', at, from, to, z:[bottom, top], room}`: a window on the wall standing at `at`. `room` links its light and blind. `type:'door'` or `'garage'`, `panes`, `color` |
+| `pergolas` | `{rect, z, step, posts:'front'}` |
+| `terrain` | See below |
+| `drives` | `{rect, z:[start, end], along:'x' or 'y'}`: a ramp. One number for a level one. The ground follows it |
+| `slabs` | `{rect, z}`: terrace, path, steps |
+| `paving` | `{rect, color}`: colours the ground, for a street or pavement |
+| `walls` | `{x or y, from, to, h}`: garden walls that follow the ground. `top` fixes the height instead. Leave a gap for the gate |
+| `items` | Any furniture type. They stand on the ground unless they have a `z` |
+| `lamps` | `[x, y]` of the lights that come on at night. Keep to three or four |
+| `callouts`, `custom` | As elsewhere, with these heights |
+
+### Ground heights
+
+`terrain: {points:[[x, y, z], ...], flats:[{rect, z, blend}]}`. `points` are spot heights and the ground is smooth between them. `flats` are level areas, such as the platform the house stands on, and `blend` is how many metres they take to meet the ground around them. For a level garden leave `terrain` out.
+
+Plans often give heights above sea level. Take the height of the ground floor away from each: with the floor at 20.00, a gate at 18.70 is -1.30.
 
 ## Cards and pages
 

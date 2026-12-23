@@ -29,6 +29,8 @@ This is an invented flat. Download [example-home.html](mockups/example-home.html
 
 A mockup: one HTML file, with no libraries and no internet connection. The buttons change the page only. It is not connected to Home Assistant yet. The page has a hook for real data, described in the skill.
 
+To prepare the connection, see [Connecting to Home Assistant](skills/ha-3d-homeapp/references/connect-home-assistant.md): MCP for Claude, tokens, and the two places where the panel can live.
+
 It needs a browser with WebGL2.
 
 ## Install

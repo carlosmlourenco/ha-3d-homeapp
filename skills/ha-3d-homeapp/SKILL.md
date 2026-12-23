@@ -61,4 +61,4 @@ The page and the house file describe a real home: layout, entrance, and when lig
 
 ## Connecting real data
 
-This is not included. The page exposes `HOME3D.set({...})`, which accepts new lights, blinds and weather, so a connection only has to call it when states change. Prefer a Home Assistant custom panel, which receives the current states from the logged-in session. Never write an access token into the page. Agree on the approach with the user before building it, and ask before any button controls a real device, especially doors and garages.
+This is not included. The page exposes `HOME3D.set({...})`, which accepts new lights, blinds and weather, so a connection only has to call it when states change. Read `references/connect-home-assistant.md` first. It covers MCP, tokens and the two places where the panel can live: a dashboard inside Home Assistant or a separate page that uses the Home Assistant login. Explain both and let the user choose. Never write an access token into the page. Agree on the approach with the user before building it, and ask before any button controls a real device, especially doors and garages.

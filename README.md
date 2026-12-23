@@ -7,9 +7,11 @@ Your own home in 3D, for your Home Assistant dashboard. Give Claude a floor plan
 - blinds, open or closed;
 - lights, room by room, also seen from the street.
 
-![Example home](docs/example.png)
+![Example home, inside](mockups/example-inside.png)
 
-This is an invented flat. Download [docs/example.html](docs/example.html) and open it in a browser to try it.
+![Example home, building at night in the rain](mockups/example-building.png)
+
+This is an invented flat. Download [example-home.html](mockups/example-home.html) and open it in a browser to try it. All mockups are in the [mockups](mockups) folder.
 
 ## What it is today
 

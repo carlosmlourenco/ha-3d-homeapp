@@ -11,6 +11,18 @@ Your own home in 3D, for your Home Assistant dashboard. Give Claude a floor plan
 
 ![Example home, building at night in the rain](mockups/example-building.png)
 
+### Rooms
+
+![Rooms, with lights and blinds](mockups/example-rooms.png)
+
+### Climate
+
+![Climate, with air conditioning controls](mockups/example-climate.png)
+
+### Energy
+
+![Energy, by day and by use](mockups/example-energy.png)
+
 This is an invented flat. Download [example-home.html](mockups/example-home.html) and open it in a browser to try it. All mockups are in the [mockups](mockups) folder.
 
 ## What it is today

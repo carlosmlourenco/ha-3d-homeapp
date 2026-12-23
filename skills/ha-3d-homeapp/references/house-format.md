@@ -116,7 +116,17 @@ Optional. Positions along the front are in metres from its left edge, as seen fr
 
 ## Cards and pages
 
-`cards: [{title, value, unit, note, warn}]` under the house. `pages: [{icon, title, sub, rows:[[label, value, class]]}]` in the menu. Icons: `home`, `bulb`, `temp`, `car`, `bolt`, `garage`, `blind`, `robot`, `info`. The class `g` is green and `w` is orange.
+`cards: [{title, value, unit, note, warn}]` under the house. `pages: [{icon, title, sub, ...}]` in the menu. A page shows whichever of these it has, in this order:
+
+| Field | Shows |
+|---|---|
+| `cards` | Same format as above |
+| `ac` | `[{name, now, set, on}]`: air conditioning with minus, plus and on/off. Names must be unique |
+| `columns` | `{title, items:[[label, number]], color}`: columns, for example per day |
+| `bars` | `{title, unit, items:[[label, number]], color}`: horizontal bars |
+| `rows` | `[[label, value, class]]`: a plain list |
+
+ Icons: `home`, `bulb`, `temp`, `car`, `bolt`, `garage`, `blind`, `robot`, `info`. The class `g` is green and `w` is orange.
 
 ## Custom shapes
 

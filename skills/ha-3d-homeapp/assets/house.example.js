@@ -48,5 +48,13 @@ window.HOUSE = {
   callouts: [{at:[1.8,8.1,6.2], lift:170, left:true, title:s => s.lights.kitchen ? 'Light on' : 'Light off', sub:'Kitchen', tone:s => s.lights.kitchen ? 'warm' : ''}, {at:[8.2,8.1,6.2], lift:230, title:s => s.lights.living ? 'Light on' : 'Light off', sub:'Living room', tone:s => s.lights.living ? 'warm' : ''}]
  },
  cards: [{title:'Using now', value:'310', unit:'W', note:'Example value'}, {title:'Solar today', value:'4.2', unit:'kWh', note:'Example value'}, {title:'Robot vacuum', value:'100%', note:'Docked, example value'}],
- pages: [{icon:'temp', title:'Climate', sub:'21.3° at home', rows:[['Living room','21.3°'],['Kids','20.4°'],['Bedroom','18.5°']]}, {icon:'bolt', title:'Energy', sub:'310 W now', rows:[['Now','310 W'],['This month','184 kWh']]}]
+ pages: [
+  {icon:'temp', title:'Climate', sub:'21.3° at home · 6° outside',
+   ac:[{name:'Living room', now:21.3, set:22, on:true}, {name:'Bedroom', now:18.5, set:18, on:false}, {name:'Kids', now:20.4, set:21, on:true}],
+   rows:[['Hall','20.1°'],['Humidity','46%'],['Windows','Closed','g']]},
+  {icon:'bolt', title:'Energy', sub:'310 W now',
+   cards:[{title:'Using now', value:'310', unit:'W', note:'Example value'}, {title:'Solar today', value:'4.2', unit:'kWh', note:'Example value'}, {title:'Cost this month', value:'€41.60', note:'Example value'}],
+   columns:{title:'This week, kWh', items:[['Mon',7.4],['Tue',8.1],['Wed',6.2],['Thu',9.3],['Fri',7.9],['Sat',11.2],['Sun',10.4]]},
+   bars:{title:'This month', unit:'kWh', items:[['Heating and cooling',74],['Kitchen',46],['Washing',28],['Lights',12]]}}
+ ]
 };

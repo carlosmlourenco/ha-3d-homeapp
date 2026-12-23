@@ -1,0 +1,53 @@
+# ha-3d-homeapp
+
+Your own home in 3D, for your Home Assistant dashboard. Give Claude a floor plan (a robot vacuum map is enough) and a few photos. You get a page in the style of the Tesla and Starlink apps, where the house reacts to:
+
+- the real position of the sun, day and night;
+- sun, clouds and rain;
+- blinds, open or closed;
+- lights, room by room, also seen from the street.
+
+![Example home](docs/example.png)
+
+This is an invented flat. Download [docs/example.html](docs/example.html) and open it in a browser to try it.
+
+## What it is today
+
+A mockup: one HTML file, with no libraries and no internet connection. The buttons change the page only. It is not connected to Home Assistant yet. The page has a hook for real data, described in the skill.
+
+It needs a browser with WebGL2.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add carlosmlourenco/ha-3d-homeapp
+/plugin install ha-3d-homeapp@ha-3d-homeapp
+```
+
+Or copy the folder `skills/ha-3d-homeapp` to `~/.claude/skills/`.
+
+## Use
+
+Say something like:
+
+> Make a 3D panel of my home for Home Assistant. Here is my vacuum map and some photos.
+
+Claude asks for what is missing, shows a first version and corrects it with you.
+
+## Without Claude
+
+Copy `skills/ha-3d-homeapp/assets/house.example.js`, describe your home using the [house format](skills/ha-3d-homeapp/references/house-format.md), then run:
+
+```
+python3 skills/ha-3d-homeapp/scripts/build.py my-house.js my-home.html
+```
+
+## Privacy
+
+Your house file and page show the layout of your home. Do not publish them, and do not attach them to issues here. This repository ignores files that start with `my-house` or `my-home`.
+
+## License
+
+MIT

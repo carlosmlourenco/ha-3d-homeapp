@@ -1,0 +1,5 @@
+{
+  "name": "ha-3d-homeapp",
+  "owner": {"name": "ha-3d-homeapp"},
+  "plugins": [{"name": "ha-3d-homeapp", "source": "./", "description": "Build a 3D panel of your own home for Home Assistant from a floor plan and photos."}]
+}

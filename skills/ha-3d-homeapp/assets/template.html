@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--ink:#f4f5f8;--mut:#bcc1cd;--line:#ffffff1a;--card:#14161ec4;--ok:#46d483;--warm:#ffbe5c;--blue:#6ea0ff;--bad:#ff9d5c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,"SF Pro Text",Inter,"Segoe UI",sans-serif;}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+aside{padding:26px 12px;background:#07080bb0;display:flex;flex-direction:column;gap:18px}
+.wx{padding:0 12px}.wx b{font-size:17px}.wx div{display:flex;gap:12px;align-items:center;margin-top:4px}.wx strong{font-size:44px;font-weight:300;line-height:1}.wx small,small{color:var(--mut);font-size:13px}
+nav{display:grid;gap:2px}nav button{display:grid;grid-template-columns:26px 1fr;gap:14px;align-items:center;padding:8px 12px;border-radius:10px;min-height:52px}
+nav button[aria-current]{background:#ffffff17}nav b{display:block;font-weight:600;line-height:1.25}nav small{display:block}nav button:disabled{opacity:.38;cursor:default}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{padding:24px 30px 28px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}h1{margin:0;font-size:28px;line-height:1.15}h2{font-size:18px;margin:0 0 12px}header p{margin:4px 0 0;color:var(--mut)}
+.clock{text-align:right;color:var(--mut);font-size:14px}.clock b{display:block;color:var(--ink);font-size:30px;line-height:1.1}
+.seg{display:inline-flex;background:#ffffff12;border-radius:10px;padding:3px;margin-top:12px}.seg button{padding:8px 16px;border-radius:8px;min-height:40px}.seg [aria-pressed=true]{background:#ffffff24;font-weight:600}
+#stage{flex:1;display:grid;place-items:center;margin-top:0;pointer-events:none}#scene{position:relative;width:min(100%,calc(64vh*var(--r)))}#scene canvas{position:absolute;inset:0;width:100%;height:100%}#scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:auto}#rain{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.sim{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:12px;font-size:14px;position:relative;z-index:2}.sim label{display:flex;align-items:center;gap:10px;min-height:44px}.sim input{width:150px;accent-color:#fff}.sim b{min-width:42px}.sim .seg{margin:0}.sim>button{padding:8px 14px;border-radius:10px;background:#ffffff1f;min-height:40px}.sim button:disabled{opacity:.4}
+[data-room]{cursor:pointer}.rn{font-size:13px;font-weight:600;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#10121a;stroke-width:3px;pointer-events:none}
+.ct{font-size:19px;font-weight:650;paint-order:stroke;stroke:#0a0c1270;stroke-width:3px}.cs{font-size:13px;paint-order:stroke;stroke:#0a0c1280;stroke-width:3px;fill:#d3d7e0}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 20px}.acts button{display:grid;justify-items:center;gap:6px;min-width:96px;padding:10px;border-radius:12px;font-size:14px;text-align:center;align-content:start;color:#cdd0d9}.acts button:hover{background:#ffffff10}.acts .on{color:var(--warm)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}.card{background:var(--card);border-radius:16px;padding:18px 20px}.card.warn{box-shadow:inset 0 0 0 1px #ff9d5c80}
+.big{font-size:38px;font-weight:600;line-height:1.1}.big small{font-size:17px}
+.bar{height:7px;border-radius:9px;background:#ffffff1c;overflow:hidden;margin:12px 0 8px}.bar i{display:block;height:100%;border-radius:9px;background:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.kv:first-of-type{border-top:0}.kv span:first-child{color:var(--mut)}
+.page{margin-top:24px;display:grid;gap:14px}.phone{display:none}
+.lamp{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 20px;border-radius:14px;background:var(--card);min-height:68px}.lamp.on{background:linear-gradient(90deg,#6b4b1c,#3c2f1d)}.lamp b,.lamp small{display:block}
+.sw{width:50px;height:30px;border-radius:20px;background:#ffffff2b;position:relative;flex:none}.sw:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}.on .sw{background:var(--ok)}.on .sw:after{left:23px}
+.note{color:var(--mut);font-size:13px;margin:18px 0 0;text-align:center}.w{color:var(--bad)}.g{color:var(--ok)}
+@media(max-width:860px){#app{display:block;padding-bottom:84px}aside{padding:18px 16px 0;background:none}.wx{padding:0}.clock{display:none}
+nav{position:fixed;z-index:5;inset:auto 0 0 0;grid-auto-flow:column;grid-auto-columns:1fr;background:#12131a;padding:6px 6px max(8px,env(safe-area-inset-bottom))}nav button{display:grid;grid-template-columns:1fr;justify-items:center;gap:3px;padding:6px 0}nav button:disabled,nav small{display:none}nav b{font-size:13px}
+main{padding:18px 16px}#stage{margin:14px -8px 4px}.sim{order:9;margin-top:20px}.sim label{width:100%}.sim input{flex:1}.sim .seg{width:100%}.sim .seg button{flex:1;padding:8px 4px;text-align:center}.phone{display:grid;gap:0;margin-bottom:14px}.acts{gap:0;justify-content:space-between}.acts button{min-width:0;flex:1;padding:10px 2px;font-size:13px}.rn{font-size:19px;stroke-width:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><canvas id="rain" aria-hidden="true"></canvas><div id="app"><aside>
+<div class="wx"><b id="hn"></b><div><strong id="ot"></strong><small><span id="wt"></span><br><span id="d"></span></small></div></div><nav id="nav"></nav></aside><main id="m"></main></div>
+<script>
+/*HOUSE*/
+</script>
+<script>
+/*ENGINE*/
+</script></body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "ha-3d-homeapp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Build a 3D panel of your own home for Home Assistant from a floor plan and photos."
+}

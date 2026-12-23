@@ -1,0 +1,6 @@
+# Real homes stay private
+/my-house*
+/my-home*
+/photos/
+/private/
+.DS_Store

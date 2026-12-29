@@ -8,7 +8,7 @@ let last = null, page = HOME3D.state.page, ask = null, sure = false;
 // Drawn for 1920 x 1080 and scaled. Whatever is left over on wider or taller screens is used too, so there are no empty bands.
 // clientWidth and not innerWidth: Android makes innerWidth larger while the page is still wider than the screen.
 const fit = () => { const {clientWidth:w, clientHeight:h} = document.documentElement, k = Math.min(w/1920, h/1080); app.style.width = w/k+'px'; app.style.height = h/k+'px'; app.style.transform = `scale(${k})`; };
-// Slideshow: goes round the pages by itself. Using the remote starts the wait again, and an open question stops it.
+// Auto-rotate: goes round the pages by itself. Using the remote starts the wait again, and an open question stops it.
 const EVERY = H.slideshow || 15, menu = nav.parentElement, show = document.createElement('button'); let playing = false, turn = 0, awake = null;
 const label = () => { show.setAttribute('aria-pressed', playing); show.innerHTML = HOME3D.icon(playing ? 'pause' : 'play')+'<span><b></b><small></small></span>'; show.querySelector('b').textContent = T.show; show.querySelector('small').textContent = playing ? `${T.every} ${EVERY} s` : T.acOff; };
 const wait = () => { clearTimeout(turn); if (playing) turn = setTimeout(() => { if (!ask && !document.hidden) { const all = [...nav.querySelectorAll('button')], i = all.findIndex(b => b.dataset.p == HOME3D.state.page); HOME3D.set({page:all[(i+1)%all.length].dataset.p}); } wait(); }, EVERY*1000); };

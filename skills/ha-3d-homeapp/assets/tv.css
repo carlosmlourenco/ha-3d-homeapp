@@ -102,8 +102,8 @@ html[data-tv] [data-mode]>.i{position:absolute;top:18px;right:20px;width:88px;he
 html[data-tv] [data-mode=off]>.i,html[data-tv] [data-mode=off] .ac strong{color:var(--mut);opacity:.55}
 html[data-tv] [data-mode] .lamp.on{border-color:var(--tone)}
 html[data-tv] [data-mode] .lamp.on .sw{background:var(--tone)}
-/* Slideshow button, under the menu. */
-html[data-tv] [data-show]{display:flex;align-items:center;gap:14px;width:100%;margin-top:26px;text-align:left}
+/* Auto-rotate button, at the bottom of the menu. */
+html[data-tv] [data-show]{display:flex;align-items:center;gap:14px;width:100%;margin-top:auto;text-align:left}
 html[data-tv] [data-show] b,html[data-tv] [data-show] small{display:block}
 html[data-tv] [data-show][aria-pressed=true]{background:var(--panel);border-color:var(--ok)}
 html[data-tv] [data-show][aria-pressed=true] svg{color:var(--ok)}

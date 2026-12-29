@@ -129,6 +129,7 @@ test('slideshow', '?tv=1', async p => {
  const page = async () => (await state(p)).page; await p.clock.install(); await p.reload(); await p.clock.runFor(60000); assert.equal(await page(), 'home');
  await press(p, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'); assert.equal(await focus(p), '{"show":""}'); await press(p, 'Enter');
  assert.equal(await p.getAttribute('[data-show]', 'aria-pressed'), 'true');
+ assert.ok(await p.evaluate(() => { const b = document.querySelector('[data-show]').getBoundingClientRect(); return b.bottom > innerHeight*.94 && b.bottom <= innerHeight; }), 'the button is not at the bottom');
  for (const next of ['rooms', 'p0', 'p1', 'home', 'rooms']) { await p.clock.runFor(15000); assert.equal(await page(), next); assert.equal(await focus(p), '{"show":""}'); }
  await p.clock.runFor(10000); await press(p, 'ArrowUp'); await p.clock.runFor(10000); assert.equal(await page(), 'rooms', 'it moved while the remote was in use'); await p.clock.runFor(5000); assert.equal(await page(), 'p0');
  await at(p, '[data-p=home]'); await press(p, 'Enter'); await at(p, '[data-a=off]'); await press(p, 'Enter'); await p.clock.runFor(20000); assert.equal(await page(), 'home', 'it moved while a question was open'); await press(p, 'Escape');

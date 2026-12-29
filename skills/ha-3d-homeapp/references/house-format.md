@@ -30,7 +30,7 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 | `note` | Replaces the footer |
 | `palette` | Colours of the TV mode: `a`, `b` or `c`. See [TV mode](#tv-mode) |
 | `confirm` | Actions that ask first in TV mode. Default `['garage', 'off', 'clean']` |
-| `slideshow` | Seconds on each page when the slideshow button of the TV mode is on. Default 15 |
+| `slideshow` | Seconds on each page when the auto-rotate button of the TV mode is on. Default 15 |
 
 Colours are always six-digit hex, such as `#d9d5cc`.
 

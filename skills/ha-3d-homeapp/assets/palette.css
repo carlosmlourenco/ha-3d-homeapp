@@ -13,6 +13,7 @@ html[data-palette=a] {
   --acc:   #e8a04c;  /* highlight: selected button, titles */
   --ok:    #7fc8a9;  /* all well: door closed, switch on, automatic */
   --warm:  #e8a04c;  /* light on, warnings */
+  --bad:   #f2704a;  /* something needs attention: door open, no data */
   --hot:   #f2704a;  /* air conditioning, heating */
   --cold:  #74b9ff;  /* air conditioning, cooling */
 }
@@ -28,6 +29,7 @@ html[data-palette=b] {
   --acc:   #e2714a;  /* highlight: selected button, titles */
   --ok:    #9dbb7d;  /* all well: door closed, switch on, automatic */
   --warm:  #efb35a;  /* light on, warnings */
+  --bad:   #f4663a;  /* something needs attention: door open, no data */
   --hot:   #f4663a;  /* air conditioning, heating */
   --cold:  #86b9dc;  /* air conditioning, cooling */
 }
@@ -43,6 +45,7 @@ html[data-palette=c] {
   --acc:   #b8452a;  /* highlight: selected button, titles */
   --ok:    #2f7355;  /* all well: door closed, switch on, automatic */
   --warm:  #a8560f;  /* light on, warnings */
+  --bad:   #c43d17;  /* something needs attention: door open, no data */
   --hot:   #c43d17;  /* air conditioning, heating */
   --cold:  #1f6fa8;  /* air conditioning, cooling */
 }
@@ -58,6 +61,27 @@ html[data-palette=d] {
   --acc:   #4df0c8;  /* highlight: selected button, titles */
   --ok:    #4df0c8;  /* all well: door closed, switch on, automatic */
   --warm:  #4df0c8;  /* light on, warnings */
+  --bad:   #ff6a55;  /* something needs attention: door open, no data */
   --hot:   #ff6a55;  /* air conditioning, heating */
   --cold:  #6cbcff;  /* air conditioning, cooling */
 }
+
+/* E: the colours of the panel on a computer: near black, white, amber and green */
+html[data-palette=e] {
+  --bg:    #08090d;  /* background, at the edges */
+  --bg2:   #1a1730;  /* background, behind the house */
+  --panel: #14161e;  /* cards and buttons */
+  --line:  #30333e;  /* thin lines and borders */
+  --ink:   #f4f5f8;  /* main text */
+  --mut:   #bcc1cd;  /* small text */
+  --acc:   #6ea0ff;  /* highlight: selected button, titles */
+  --ok:    #5fe39a;  /* all well: door closed, switch on, automatic */
+  --warm:  #ffbe5c;  /* light on */
+  --bad:   #ff9d5c;  /* something needs attention: door open, no data */
+  --hot:   #ffbe5c;  /* air conditioning, heating */
+  --cold:  #6ea0ff;  /* air conditioning, cooling */
+}
+
+/* A room with the light on, in the soft look */
+html[data-tv] { --glow: var(--line); }
+html[data-palette=e] { --glow: #6b4b1c; }

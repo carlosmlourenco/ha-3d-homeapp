@@ -55,7 +55,8 @@ html[data-tv] .on .sw,html[data-tv] .bar i{background:var(--ok)}
 html[data-tv] .bar i,html[data-tv] .cols i{background:var(--acc)!important}
 html[data-tv] .kv{border-color:var(--line)}
 html[data-tv] .kv span:first-child{color:var(--mut)}
-html[data-tv] .w{color:var(--warm)}
+html[data-tv] .w{color:var(--bad)}
+html[data-tv] .ct.bad{fill:var(--bad)}
 html[data-tv] .g{color:var(--ok)}
 html[data-tv] button:focus{outline:4px solid var(--acc);outline-offset:3px}
 html[data-tv] .seg button:focus{outline-color:var(--ink)}
@@ -102,6 +103,51 @@ html[data-tv] [data-mode]>.i{position:absolute;top:18px;right:20px;width:88px;he
 html[data-tv] [data-mode=off]>.i,html[data-tv] [data-mode=off] .ac strong{color:var(--mut);opacity:.55}
 html[data-tv] [data-mode] .lamp.on{border-color:var(--tone)}
 html[data-tv] [data-mode] .lamp.on .sw{background:var(--tone)}
+html[data-tv] .modes{display:flex;gap:10px}
+html[data-tv] .modes button{flex:1;padding:18px 6px;text-align:center;font-size:21px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+html[data-tv] .modes [aria-pressed=true]{background:var(--tone);border-color:var(--tone);color:var(--bg)}
+html[data-tv] [data-mode=off] .modes [aria-pressed=true]{color:var(--ink)}
+html[data-tv] header+.acts{justify-content:flex-start;margin-top:18px}
+html[data-tv] .page .cam{display:block;padding:12px 16px}
+html[data-tv] .page .cam b{font-size:24px}
+html[data-tv] button:disabled{opacity:.5}
+html[data-tv] .page .heat .modes{margin-top:18px}
+html[data-tv] .heat{--tone:var(--acc)}
+/* Rooms with their blinds */
+html[data-tv] .page.row .room{min-height:236px;justify-content:flex-start;padding:20px 24px}
+html[data-tv] .page.row .room.on{border-color:var(--warm)}
+html[data-tv] .room .lamp,html[data-tv] .page.row .room .lamp{border:0;background:none;padding:0;min-height:70px}
+html[data-tv] .room{--tone:var(--acc)}
+html[data-tv] .sub{font-size:21px;margin:14px 0 10px}
+html[data-tv] .last{margin:0}
+/* Doors and cameras on one screen */
+html[data-page] .page .rows .kv{padding:7px 0;font-size:24px;align-items:center}
+html[data-tv] .page .rows{flex:none}
+/* Cars and the like: facts on the left, picture on the right */
+html[data-tv] .page .group{display:grid;grid-template-columns:1fr 1.1fr;padding:12px 28px}
+html[data-tv] .group img{max-height:380px}
+html[data-tv] .page .group .kv{padding:9px 0;font-size:23px}
+html[data-tv] .group h2{margin-bottom:4px}
+html[data-tv] #ppl{padding:0 14px}
+html[data-tv] #ppl:not([hidden])~[data-show]{margin-top:0}
+html[data-tv] .av{width:44px;height:44px}
+html[data-page=home] .acts button{flex-direction:column;justify-content:center;gap:6px;min-width:138px;padding:8px 10px;text-align:center}
+/* The look of the panel on a computer: round corners, plain letters, no frames. */
+html[data-look=soft]{--mono:inherit}
+html[data-look=soft] .wx b,html[data-look=soft] .cs,html[data-look=soft] .card>small:first-child,html[data-look=soft] .seg button,html[data-look=soft] .clock .dd,html[data-look=soft] header p{font-family:inherit;text-transform:none;letter-spacing:0}
+html[data-look=soft] .cs{font-size:15px}
+html[data-look=soft] header p,html[data-look=soft] .clock .dd,html[data-look=soft] .card>small:first-child{font-size:21px}
+html[data-look=soft] .wx b{font-size:22px;color:var(--ink)}
+html[data-look=soft] header,html[data-look=soft] aside{border:0}
+html[data-look=soft] .card,html[data-look=soft] .lamp,html[data-look=soft] aside button,html[data-look=soft] .acts button,html[data-look=soft] .ask button,html[data-look=soft] .ask>div{border-radius:16px;border-color:transparent}
+html[data-look=soft] .modes button,html[data-look=soft] .seg,html[data-look=soft] .seg button{border-radius:11px;border-color:transparent}
+html[data-look=soft] .modes button,html[data-look=soft] .ask button{background:var(--line)}
+html[data-look=soft] .seg{background:var(--panel)}
+html[data-look=soft] .seg [aria-pressed=true]{background:var(--line);color:var(--ink)}
+html[data-look=soft] .acts button{background:none}
+html[data-look=soft] .row .card:not([data-mode]):not(.warn){border-top-color:transparent}
+html[data-look=soft] .acts svg{width:30px;height:30px}
+html[data-look=soft] .page.row .room.on{border-color:transparent;background:linear-gradient(90deg,var(--glow),var(--panel))}
 /* Auto-rotate button, at the bottom of the menu. */
 html[data-tv] [data-show]{display:flex;align-items:center;gap:14px;width:100%;margin-top:auto;text-align:left}
 html[data-tv] [data-show] b,html[data-tv] [data-show] small{display:block}

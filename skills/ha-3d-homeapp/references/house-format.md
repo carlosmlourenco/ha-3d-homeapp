@@ -124,7 +124,7 @@ Sunlight enters through windows only, whatever height the walls are drawn at. Mi
 
 ## Callouts
 
-`{at:[x,y,z], title, sub, tone, lift, left}`. `lift` is the length of the line in pixels, negative to go down. `left:true` puts the text on the left. `tone` is `ok` or `warm`. `title`, `sub` and `tone` may be functions of the state: `s => s.lights.kitchen ? 'Light on' : 'Light off'`. On phones they become a list.
+`{at:[x,y,z], title, sub, tone, lift, left}`. `lift` is the length of the line in pixels, negative to go down. `left:true` puts the text on the left. `tone` is `ok`, `warm` or `bad`. `title`, `sub` and `tone` may be functions of the state: `s => s.lights.kitchen ? 'Light on' : 'Light off'`. On phones they become a list.
 
 ## Building view
 

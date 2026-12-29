@@ -14,6 +14,7 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 - [Detached house](#detached-house)
 - [Cards and pages](#cards-and-pages)
 - [Custom shapes](#custom-shapes)
+- [TV mode](#tv-mode)
 
 ## General
 
@@ -27,6 +28,8 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 | `outdoor`, `status` | Texts for the menu and header |
 | `wallColor` | Default wall colour |
 | `note` | Replaces the footer |
+| `palette` | Colours of the TV mode: `a`, `b` or `c`. See [TV mode](#tv-mode) |
+| `confirm` | Actions that ask first in TV mode. Default `['garage', 'off', 'clean']` |
 
 Colours are always six-digit hex, such as `#d9d5cc`.
 
@@ -182,3 +185,16 @@ Plans often give heights above sea level. Take the height of the ground floor aw
 
 `custom: (m, s) => { ... }` draws anything the list lacks, in metres:
 `m.box(x0, y0, z0, x1, y1, z1, color)`, `m.soft(...)` with rounded edges, and `m.cyl(x, y, radius, z0, z1, color)`. `s` is the state.
+
+## TV mode
+
+Add `?tv=1` to the page's address for a layout made for a television and a remote control. Without it the page does not change.
+
+- The arrows move between buttons and OK presses them. The picture of the house does not react.
+- `confirm` lists the actions that ask first: `garage`, `off`, `clean`, `blinds`. The question opens on Cancel.
+- The house is drawn at a lower quality, because TVs have slow graphics chips. The numbers are in `DRAW`, near the top of `engine.js`.
+- On a computer, the arrow keys, Enter and Escape do the same as the remote.
+
+### Colours
+
+All TV colours are in `assets/palette.css`, with a note beside each one. Choose a palette with `palette: 'b'` in the house file, or try one with `?tv=1&palette=b`. To change a colour, edit its line and build the page again.

@@ -1,0 +1,42 @@
+/* TV COLOURS. This is the only file to edit.
+   Pick a palette:   palette: 'b'   in your house file. To try one, add &palette=b to the address.
+   Change a colour:  edit its line below and build the page again. */
+
+/* A: night blue and amber */
+html[data-palette=a] {
+  --bg:    #121a2b;  /* background, at the edges */
+  --bg2:   #1c2740;  /* background, behind the house */
+  --panel: #18223a;  /* cards and buttons */
+  --line:  #34435f;  /* thin lines and borders */
+  --ink:   #f1ebdd;  /* main text */
+  --mut:   #a9b2c3;  /* small text */
+  --acc:   #e8a04c;  /* highlight: selected button, titles */
+  --ok:    #7fc8a9;  /* all well: door closed, switch on */
+  --warm:  #e8a04c;  /* light on, heating, warnings */
+}
+
+/* B: brown and terracotta */
+html[data-palette=b] {
+  --bg:    #1d1613;  /* background, at the edges */
+  --bg2:   #30231d;  /* background, behind the house */
+  --panel: #291e19;  /* cards and buttons */
+  --line:  #54403a;  /* thin lines and borders */
+  --ink:   #f6eadb;  /* main text */
+  --mut:   #c0a998;  /* small text */
+  --acc:   #e2714a;  /* highlight: selected button, titles */
+  --ok:    #9dbb7d;  /* all well: door closed, switch on */
+  --warm:  #efb35a;  /* light on, heating, warnings */
+}
+
+/* C: cream and brick red */
+html[data-palette=c] {
+  --bg:    #e9e2d3;  /* background, at the edges */
+  --bg2:   #f4efe4;  /* background, behind the house */
+  --panel: #f6f1e6;  /* cards and buttons */
+  --line:  #c5b9a2;  /* thin lines and borders */
+  --ink:   #26303a;  /* main text */
+  --mut:   #5f6468;  /* small text */
+  --acc:   #b8452a;  /* highlight: selected button, titles */
+  --ok:    #2f7355;  /* all well: door closed, switch on */
+  --warm:  #a8560f;  /* light on, heating, warnings */
+}

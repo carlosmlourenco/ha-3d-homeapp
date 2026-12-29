@@ -1,0 +1,62 @@
+/* TV look: thin lines, square corners, typewriter labels. Colours are in palette.css. Drawn for 1920 x 1080; tv.js scales it. */
+html[data-tv]{--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,"Roboto Mono",monospace;background:radial-gradient(120% 90% at 60% 40%,var(--bg2),var(--bg))!important}
+html[data-tv] body{overflow:hidden;color:var(--ink);font-size:20px}
+html[data-tv] #rain{opacity:.6}
+html[data-tv] #app{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;grid-template-columns:330px minmax(0,1fr);padding:27px 48px;gap:36px}
+html[data-tv] aside{background:none;border-right:1px solid var(--line);padding:10px 28px 10px 0}
+html[data-tv] .wx{padding:0}
+html[data-tv] .wx b,html[data-tv] .cs,html[data-tv] .card>small:first-child,html[data-tv] .seg button,html[data-tv] .clock .dd,html[data-tv] header p{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
+html[data-tv] .wx b{font-size:16px;color:var(--acc)}
+html[data-tv] .wx strong{font-size:60px;margin-top:8px}
+html[data-tv] small{font-size:16px;color:var(--mut)}
+html[data-tv] nav{gap:8px}
+html[data-tv] nav button{border-radius:4px;border:1px solid transparent;padding:14px 16px;min-height:76px}
+html[data-tv] nav button b{font-size:21px}
+html[data-tv] nav button[aria-current]{background:var(--panel);border-color:var(--line)}
+html[data-tv] nav button[aria-current] svg{color:var(--acc)}
+html[data-tv] main{padding:6px;height:1026px;overflow:hidden auto;scrollbar-width:none}
+html[data-tv] main:focus{outline:none;box-shadow:inset 3px 0 var(--acc)}
+html[data-tv] header{border-bottom:1px solid var(--line);padding-bottom:14px}
+html[data-tv] h1{font-size:40px;letter-spacing:-.02em}
+html[data-tv] header p,html[data-tv] .clock .dd{font-size:15px;color:var(--mut)}
+html[data-tv] .clock b{font-size:40px;color:var(--ink)}
+html[data-tv] .sim,html[data-tv] .note,html[data-tv] .phone{display:none}
+html[data-tv] .seg{background:none;border:1px solid var(--line);border-radius:4px;margin-top:14px}
+html[data-tv] .seg button{border-radius:2px;font-size:15px}
+html[data-tv] .seg [aria-pressed=true]{background:var(--acc);color:var(--bg)}
+html[data-tv] #stage{min-height:0;margin-top:-70px}
+html[data-tv] #scene{width:min(100%,calc(670px*var(--r)))}
+html[data-tv] #scene svg{pointer-events:none}
+html[data-tv] .ct{font-size:21px;fill:var(--ink);stroke:var(--bg);stroke-width:4px}
+html[data-tv] .ct.ok{fill:var(--ok)}
+html[data-tv] .ct.warm{fill:var(--warm)}
+html[data-tv] .cl{stroke:var(--mut)}
+html[data-tv] .cs{font-size:12.5px;fill:var(--mut);stroke:var(--bg);stroke-width:4px}
+html[data-tv] .acts{margin:0 0 16px;gap:14px}
+html[data-tv] .acts button,html[data-tv] .ask button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:4px;padding:14px 22px;font-size:19px;color:var(--ink);background:var(--panel)}
+html[data-tv] .acts .on{color:var(--warm)}
+html[data-tv] .row{gap:18px}
+html[data-tv] .card,html[data-tv] .lamp{background:var(--panel);border:1px solid var(--line);border-radius:4px}
+html[data-tv] .card{border-top:3px solid var(--acc);padding:14px 22px}
+html[data-tv] .card>small:first-child{font-size:14px}
+html[data-tv] .big{font-size:44px;font-weight:400}
+html[data-tv] .row .card:nth-child(2){border-top-color:var(--warm)}
+html[data-tv] .row .card:nth-child(3){border-top-color:var(--ok)}
+html[data-tv] .lamp{min-height:92px}
+html[data-tv] .lamp.on{background:var(--panel);border-color:var(--warm)}
+html[data-tv] .sw,html[data-tv] .bar,html[data-tv] .ac button{background:var(--line)}
+html[data-tv] .sw:after{background:var(--ink)}
+html[data-tv] .on .sw,html[data-tv] .bar i{background:var(--ok)}
+html[data-tv] .bar i,html[data-tv] .cols i{background:var(--acc)!important}
+html[data-tv] .kv{border-color:var(--line)}
+html[data-tv] .kv span:first-child{color:var(--mut)}
+html[data-tv] .w{color:var(--warm)}
+html[data-tv] .g{color:var(--ok)}
+html[data-tv] button:focus{outline:4px solid var(--acc);outline-offset:3px}
+html[data-tv] .seg button:focus{outline-color:var(--ink)}
+html[data-tv] .ask{position:absolute;inset:0;z-index:9;display:grid;place-items:center}
+html[data-tv] .ask:before{content:"";position:absolute;inset:-100vmax;background:var(--bg);opacity:.8}
+html[data-tv] .ask>div{position:relative;min-width:620px;padding:36px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:4px}
+html[data-tv] .ask h2{font-size:32px;margin:0 0 28px}
+html[data-tv] .ask p{display:flex;gap:18px;margin:0}
+html[data-tv] .ask button{flex:1;justify-content:center;min-height:68px;border-color:var(--mut)}

@@ -1,0 +1,98 @@
+// TV mode tests. Run: node tests/tv.test.cjs   (needs python3 and Playwright with Chromium)
+const {chromium} = require('playwright'), {execFileSync} = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
+const skill = path.join(__dirname, '../skills/ha-3d-homeapp'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tv-')), file = path.join(dir, 'page.html');
+execFileSync('python3', [path.join(skill, 'scripts/build.py'), path.join(skill, 'assets/house.example.js'), file]);
+const only = process.argv[2], tests = [], test = (name, query, run, opts = {}) => tests.push({name, query, run, opts});
+
+const focus = p => p.evaluate(() => { const e = document.activeElement; return JSON.stringify(e.dataset) == '{}' ? e.tagName + (e.id ? '#' + e.id : '') : JSON.stringify({...e.dataset}); });
+const state = p => p.evaluate(() => JSON.parse(JSON.stringify(HOME3D.state)));
+const at = (p, sel) => p.evaluate(s => document.querySelector(s).focus(), sel);
+const press = async (p, ...keys) => { for (const k of keys) await p.keyboard.press(k); };
+const css = (p, name) => p.evaluate(n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+
+test('without tv: nothing changes', '', async p => {
+ assert.equal(await p.evaluate(() => 'tv' in document.documentElement.dataset || 'palette' in document.documentElement.dataset), false);
+ assert.equal(await p.evaluate(() => HOME3D.tv), false);
+ await at(p, 'g[data-room=living]'); await press(p, 'Enter');
+ assert.equal((await state(p)).lights.living, true);
+ await p.evaluate(() => document.querySelector('[data-a=off]').click());
+ assert.equal((await state(p)).lights.living, false);
+ assert.equal(await p.locator('[role=alertdialog]').count(), 0);
+}, {viewport:{width:900, height:600}});
+test('the house picture does not react', '?tv=1', async p => {
+ await p.evaluate(() => document.querySelector('g[data-room=living]').dispatchEvent(new MouseEvent('click', {bubbles:true})));
+ assert.equal((await state(p)).lights.living, false);
+ for (const k of ['ArrowRight','ArrowDown','ArrowRight','ArrowDown','ArrowUp','ArrowUp','ArrowLeft','ArrowDown','ArrowDown','ArrowRight','ArrowUp','Tab','Tab','Tab','Tab','Tab','Tab','Tab','Tab']) { await press(p, k); assert.equal(await p.evaluate(() => !!document.activeElement.closest('svg')), false, k); }
+});
+test('arrows', '?tv=1', async p => {
+ assert.equal(await focus(p), '{"p":"home"}');
+ await press(p, 'ArrowDown'); assert.equal(await focus(p), '{"p":"rooms"}');
+ await press(p, 'ArrowUp', 'ArrowUp', 'ArrowUp'); assert.equal(await focus(p), '{"p":"home"}');
+ await press(p, 'ArrowRight'); assert.equal(await focus(p), '{"v":"f0"}');
+ await press(p, 'ArrowDown'); assert.match(await focus(p), /"a":/);
+ await press(p, 'ArrowDown', 'ArrowDown'); assert.match(await focus(p), /"a":/);
+ await press(p, 'ArrowUp'); assert.match(await focus(p), /"v":/);
+ await press(p, 'ArrowLeft', 'ArrowLeft'); assert.equal(await focus(p), '{"p":"home"}');
+});
+test('buttons', '?tv=1', async p => {
+ await press(p, 'ArrowDown', 'Enter'); await at(p, 'button[data-room=living]'); await press(p, 'Enter');
+ assert.equal((await state(p)).lights.living, true); assert.equal(await focus(p), '{"room":"living"}');
+ await at(p, '[data-p=p0]'); await press(p, 'Enter'); await at(p, '[data-t="0,1"]'); await press(p, 'Enter');
+ assert.equal((await state(p)).ac[0].set, 23);
+ await at(p, '[data-p=home]'); await press(p, 'Enter'); await at(p, '[data-a=blinds]'); await press(p, 'Enter');
+ assert.equal((await state(p)).blinds.living, 0); assert.equal(await p.locator('[role=alertdialog]').count(), 0);
+});
+test('confirmation', '?tv=1', async p => {
+ const ask = async () => { await at(p, '[data-a=off]'); await press(p, 'Enter'); }, open = () => p.locator('[role=alertdialog]').count(), lit = async () => (await state(p)).lights.kitchen;
+ await ask(); assert.equal(await open(), 1); assert.equal(await focus(p), '{"c":"no"}'); assert.equal(await lit(), true);
+ await press(p, 'Enter'); assert.equal(await open(), 0); assert.equal(await lit(), true); assert.equal(await focus(p), '{"a":"off"}');
+ await ask(); await press(p, 'Escape'); assert.equal(await open(), 0); assert.equal(await lit(), true);
+ await ask(); assert.equal(await p.evaluate(() => HOME3D.back()), true); assert.equal(await open(), 0); assert.equal(await lit(), true);
+ await ask(); await press(p, 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowLeft'); assert.match(await focus(p), /"c":/);
+ await press(p, 'Escape');
+ // holding OK opens the question and does nothing else
+ await at(p, '[data-a=off]'); await p.keyboard.down('Enter'); await p.evaluate(() => document.querySelector('[data-c=yes]').focus()); await p.keyboard.down('Enter'); await p.keyboard.down('Enter'); await p.keyboard.up('Enter');
+ assert.equal(await open(), 1); assert.equal(await lit(), true); await press(p, 'Escape');
+ await ask(); await press(p, 'ArrowRight'); assert.equal(await focus(p), '{"c":"yes"}'); await press(p, 'Enter');
+ assert.equal(await open(), 0); assert.equal(await lit(), false);
+});
+test('a question about something that has changed is dropped', '?tv=1', async p => {
+ await at(p, '[data-a=clean]'); await press(p, 'Enter'); await p.evaluate(() => HOME3D.set({cleaning:true})); // now the button says Stop
+ assert.match(await focus(p), /"c":/); await press(p, 'ArrowRight', 'Enter');
+ assert.equal((await state(p)).cleaning, true); assert.equal(await p.locator('[role=alertdialog]').count(), 0);
+});
+test('focus survives new data', '?tv=1', async p => {
+ await at(p, '[data-v=bld]'); await p.evaluate(() => HOME3D.set({weather:'rain'})); await p.waitForTimeout(50);
+ assert.equal(await focus(p), '{"v":"bld"}');
+});
+test('back', '?tv=1', async p => {
+ await press(p, 'ArrowDown', 'Enter'); assert.equal((await state(p)).page, 'rooms');
+ assert.equal(await p.evaluate(() => HOME3D.back()), true); assert.equal((await state(p)).page, 'home');
+ assert.equal(await p.evaluate(() => HOME3D.back()), false);
+});
+test('a long page without buttons scrolls', '?tv=1', async p => {
+ await at(p, '[data-p=p1]'); await press(p, 'Enter', 'ArrowRight'); const top = () => p.evaluate(() => document.getElementById('m').scrollTop);
+ await p.evaluate(() => { const d = document.createElement('div'); d.style.height = '2000px'; d.style.flex = 'none'; document.getElementById('m').append(d); });
+ await press(p, 'ArrowDown'); assert.ok(await top() > 100); await press(p, 'ArrowLeft'); assert.equal(await focus(p), '{"p":"p1"}');
+});
+test('no WebGL2', '?tv=1', async p => {
+ await press(p, 'ArrowDown', 'Enter'); assert.equal((await state(p)).page, 'rooms');
+}, {init:() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t == 'webgl2' ? null : g.call(this, t, ...a); }; }, errors:true});
+for (const [w, h, dpr] of [[1920,1080,1], [960,540,2], [1440,800,1]]) test(`fits ${w}x${h}`, '?tv=1', async p => {
+ const r = await p.evaluate(() => ({b:Math.max(...[...document.querySelectorAll('#m .card:not(.phone)')].map(e => e.getBoundingClientRect().bottom)), a:Math.max(...[...document.querySelectorAll('#m .acts button')].map(e => e.getBoundingClientRect().right)), s:document.getElementById('scene').getBoundingClientRect().height}));
+ assert.ok(r.b <= h && r.b > h*.8, JSON.stringify(r)); assert.ok(r.a <= w); assert.ok(r.s > h*.4, JSON.stringify(r));
+}, {viewport:{width:w, height:h}, deviceScaleFactor:dpr});
+test('palette b', '?tv=1&palette=b', async p => assert.equal(await css(p, '--acc'), '#e2714a'));
+test('unknown palette', '?tv=1&palette=x', async p => assert.equal(await css(p, '--acc'), '#e8a04c'));
+tests.push({name:'colours live only in palette.css', run:() => { for (const f of ['tv.css', 'tv.js']) assert.doesNotMatch(fs.readFileSync(path.join(skill, 'assets', f), 'utf8'), /#[0-9a-f]{3,8}\b(?=[;,})\s!'"])|rgba?\(|hsla?\(/i, f); }});
+
+(async () => {
+ const b = await chromium.launch({args:['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']}); let bad = 0;
+ const one = async t => { if (only && !t.name.includes(only)) return; let p; try {
+   if (t.query == null) await t.run(); else {
+    p = await b.newPage({viewport:{width:1920, height:1080}, ...(({viewport, deviceScaleFactor}) => ({...(viewport && {viewport}), ...(deviceScaleFactor && {deviceScaleFactor})}))(t.opts)}); const errors = []; p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
+    if (t.opts.init) await p.addInitScript(t.opts.init); await p.goto('file://' + file + t.query); await t.run(p); assert.deepEqual(errors, []); }
+   console.log('ok   ' + t.name); } catch (e) { bad++; console.log('FAIL ' + t.name + '\n     ' + e.message.split('\n').slice(0, 4).join('\n     ')); } finally { await p?.close(); } };
+ const q = [...tests]; await Promise.all([1,2,3].map(async () => { while (q.length) await one(q.shift()); }));
+ await b.close(); fs.rmSync(dir, {recursive:true}); console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
+})();

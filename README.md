@@ -35,6 +35,12 @@ Several floors, a garden with its real slopes, a drive, a pool and a pitched or 
 
 ![Energy, by day and by use](mockups/example-energy.png)
 
+### On a TV
+
+Add `?tv=1` to the address for a layout made for a TV remote, in one of three [palettes](skills/ha-3d-homeapp/assets/palette.css). There is a small [Android TV app](android-tv) that opens it.
+
+![TV mode](mockups/example-tv.png)
+
 This is an invented flat. Try it in the [live demo](https://ha-3d-homeapp.cmflourenco.workers.dev/example-home), or download [example-home.html](mockups/example-home.html) and open it in a browser. All mockups are in the [mockups](mockups) folder.
 
 ## What it is today

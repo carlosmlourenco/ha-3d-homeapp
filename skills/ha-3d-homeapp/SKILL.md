@@ -12,6 +12,7 @@ The result is a mockup: its buttons change the page and nothing else. Say so to 
 ## Files
 
 - `assets/engine.js`: renderer and page. Leave it alone unless the house format cannot express something.
+- `assets/palette.css`: every colour of the TV mode. `assets/tv.css` and `assets/tv.js`: its layout and remote control.
 - `assets/house.example.js`: a complete invented flat. Copy it as a starting point.
 - `assets/house.example-detached.js`: an invented house with two floors, garden, pool and a sloping drive. Start here for a house.
 - `references/house-format.md`: every field and furniture type. Read it before writing a house file.

@@ -113,6 +113,28 @@ for (const [w, h, dpr] of [[1920,1080,1], [960,540,2], [1440,800,1], [1440,700,1
  assert.ok(r.s.height > h*.78 || r.s.width > w*.75, 'the house is small: '+JSON.stringify(r.s));
  assert.ok(Math.abs(r.app.width-w) < 2 && Math.abs(r.app.height-h) < 2, 'the panel does not fill the screen: '+JSON.stringify(r.app));
 }, {viewport:{width:w, height:h}, deviceScaleFactor:dpr});
+test('does not come up magnified', '?tv=1', async p => { // Android: a page wider than the screen makes the browser report a larger screen
+ for (let i = 0; i < 3; i++) { await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [innerWidth, document.getElementById('app').style.transform]), [960, 'scale(0.5)']); await p.reload(); }
+}, {viewport:{width:960, height:540}, deviceScaleFactor:2, isMobile:true});
+const AC = [{name:'A', now:21, set:22, on:true, mode:'heat'}, {name:'B', now:21, set:18, on:true, mode:'cool'}, {name:'C', now:21, set:22, on:true, mode:'auto'}, {name:'D', now:21, set:18, on:true}, {name:'E', now:21, set:22, on:false, mode:'heat'}];
+const modes = p => p.evaluate(ac => { HOUSE.pages[0].ac = ac; HOME3D.state.ac = ac; HOME3D.set({page:'p0'}); return [...document.querySelectorAll('[data-ac]')].map(e => [e.closest('.card').dataset.mode, e.textContent, getComputedStyle(e.closest('.card')).borderTopColor]); }, AC);
+test('each air conditioner shows its mode', '?tv=1', async p => {
+ const r = await modes(p); assert.deepEqual(r.map(q => q[0]), ['heat','cool','auto','cool','off']);
+ assert.deepEqual(r.map(q => q[1]), ['Heating','Cooling','Automatic · heating','Cooling','Off']);
+ assert.equal(new Set([0,1,2,4].map(i => r[i][2])).size, 4, 'two modes share a colour');
+ await at(p, '[data-ac="0"]'); await press(p, 'Enter'); assert.equal(await p.evaluate(() => document.querySelector('[data-ac="0"]').closest('.card').dataset.mode), 'off');
+});
+test('without tv: air conditioners look the same', '', async p => assert.deepEqual((await modes(p)).map(q => q[0] ?? null), [null,null,null,null,null]), {viewport:{width:900, height:600}});
+test('slideshow', '?tv=1', async p => {
+ const page = async () => (await state(p)).page; await p.clock.install(); await p.reload(); await p.clock.runFor(60000); assert.equal(await page(), 'home');
+ await press(p, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'); assert.equal(await focus(p), '{"show":""}'); await press(p, 'Enter');
+ assert.equal(await p.getAttribute('[data-show]', 'aria-pressed'), 'true');
+ for (const next of ['rooms', 'p0', 'p1', 'home', 'rooms']) { await p.clock.runFor(15000); assert.equal(await page(), next); assert.equal(await focus(p), '{"show":""}'); }
+ await p.clock.runFor(10000); await press(p, 'ArrowUp'); await p.clock.runFor(10000); assert.equal(await page(), 'rooms', 'it moved while the remote was in use'); await p.clock.runFor(5000); assert.equal(await page(), 'p0');
+ await at(p, '[data-p=home]'); await press(p, 'Enter'); await at(p, '[data-a=off]'); await press(p, 'Enter'); await p.clock.runFor(20000); assert.equal(await page(), 'home', 'it moved while a question was open'); await press(p, 'Escape');
+ await at(p, '[data-show]'); await press(p, 'Enter'); assert.equal(await p.getAttribute('[data-show]', 'aria-pressed'), 'false'); await p.clock.runFor(60000); assert.equal(await page(), 'home');
+});
+test('without tv: no slideshow', '', async p => assert.equal(await p.locator('[data-show]').count(), 0));
 test('palette b', '?tv=1&palette=b', async p => assert.equal(await css(p, '--acc'), '#e2714a'));
 test('unknown palette', '?tv=1&palette=x', async p => assert.equal(await css(p, '--acc'), '#e8a04c'));
 tests.push({name:'colours live only in palette.css', run:() => { for (const f of ['tv.css', 'tv.js']) assert.doesNotMatch(fs.readFileSync(path.join(skill, 'assets', f), 'utf8'), /#[0-9a-f]{3,8}\b(?=[;,})\s!'"])|rgba?\(|hsla?\(/i, f); }});
@@ -121,7 +143,7 @@ tests.push({name:'colours live only in palette.css', run:() => { for (const f of
  const b = await chromium.launch({args:['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']}); let bad = 0;
  const one = async t => { if (only && !t.name.includes(only)) return; let p; try {
    if (t.query == null) await t.run(); else {
-    p = await b.newPage({viewport:{width:1920, height:1080}, ...(({viewport, deviceScaleFactor}) => ({...(viewport && {viewport}), ...(deviceScaleFactor && {deviceScaleFactor})}))(t.opts)}); const errors = []; p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
+    p = await b.newPage({viewport:{width:1920, height:1080}, ...(({init, errors, ...page}) => page)(t.opts)}); const errors = []; p.on('pageerror', e => errors.push(e.message)); p.setDefaultTimeout(8000);
     if (t.opts.init) await p.addInitScript(t.opts.init); await p.goto('file://' + file + t.query); await t.run(p); assert.deepEqual(errors, []); }
    console.log('ok   ' + t.name); } catch (e) { bad++; console.log('FAIL ' + t.name + '\n     ' + e.message.split('\n').slice(0, 4).join('\n     ')); } finally { await p?.close(); } };
  const q = [...tests]; await Promise.all([1,2,3].map(async () => { while (q.length) await one(q.shift()); }));

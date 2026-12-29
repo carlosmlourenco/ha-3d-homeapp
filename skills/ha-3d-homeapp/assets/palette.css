@@ -11,8 +11,10 @@ html[data-palette=a] {
   --ink:   #f1ebdd;  /* main text */
   --mut:   #a9b2c3;  /* small text */
   --acc:   #e8a04c;  /* highlight: selected button, titles */
-  --ok:    #7fc8a9;  /* all well: door closed, switch on */
-  --warm:  #e8a04c;  /* light on, heating, warnings */
+  --ok:    #7fc8a9;  /* all well: door closed, switch on, automatic */
+  --warm:  #e8a04c;  /* light on, warnings */
+  --hot:   #f2704a;  /* air conditioning, heating */
+  --cold:  #74b9ff;  /* air conditioning, cooling */
 }
 
 /* B: brown and terracotta */
@@ -24,8 +26,10 @@ html[data-palette=b] {
   --ink:   #f6eadb;  /* main text */
   --mut:   #c0a998;  /* small text */
   --acc:   #e2714a;  /* highlight: selected button, titles */
-  --ok:    #9dbb7d;  /* all well: door closed, switch on */
-  --warm:  #efb35a;  /* light on, heating, warnings */
+  --ok:    #9dbb7d;  /* all well: door closed, switch on, automatic */
+  --warm:  #efb35a;  /* light on, warnings */
+  --hot:   #f4663a;  /* air conditioning, heating */
+  --cold:  #86b9dc;  /* air conditioning, cooling */
 }
 
 /* C: cream and brick red */
@@ -37,6 +41,8 @@ html[data-palette=c] {
   --ink:   #26303a;  /* main text */
   --mut:   #5f6468;  /* small text */
   --acc:   #b8452a;  /* highlight: selected button, titles */
-  --ok:    #2f7355;  /* all well: door closed, switch on */
-  --warm:  #a8560f;  /* light on, heating, warnings */
+  --ok:    #2f7355;  /* all well: door closed, switch on, automatic */
+  --warm:  #a8560f;  /* light on, warnings */
+  --hot:   #c43d17;  /* air conditioning, heating */
+  --cold:  #1f6fa8;  /* air conditioning, cooling */
 }

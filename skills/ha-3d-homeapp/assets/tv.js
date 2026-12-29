@@ -6,7 +6,18 @@ const CONFIRM = H.confirm || ['garage', 'off', 'clean'];
 let last = null, page = HOME3D.state.page, ask = null, sure = false;
 
 // Drawn for 1920 x 1080 and scaled. Whatever is left over on wider or taller screens is used too, so there are no empty bands.
-const fit = () => { const k = Math.min(innerWidth/1920, innerHeight/1080); app.style.width = innerWidth/k+'px'; app.style.height = innerHeight/k+'px'; app.style.transform = `scale(${k})`; };
+// clientWidth and not innerWidth: Android makes innerWidth larger while the page is still wider than the screen.
+const fit = () => { const {clientWidth:w, clientHeight:h} = document.documentElement, k = Math.min(w/1920, h/1080); app.style.width = w/k+'px'; app.style.height = h/k+'px'; app.style.transform = `scale(${k})`; };
+// Slideshow: goes round the pages by itself. Using the remote starts the wait again, and an open question stops it.
+const EVERY = H.slideshow || 15, menu = nav.parentElement, show = document.createElement('button'); let playing = false, turn = 0, awake = null;
+const label = () => { show.setAttribute('aria-pressed', playing); show.innerHTML = HOME3D.icon(playing ? 'pause' : 'play')+'<span><b></b><small></small></span>'; show.querySelector('b').textContent = T.show; show.querySelector('small').textContent = playing ? `${T.every} ${EVERY} s` : T.acOff; };
+const wait = () => { clearTimeout(turn); if (playing) turn = setTimeout(() => { if (!ask && !document.hidden) { const all = [...nav.querySelectorAll('button')], i = all.findIndex(b => b.dataset.p == HOME3D.state.page); HOME3D.set({page:all[(i+1)%all.length].dataset.p}); } wait(); }, EVERY*1000); };
+// Keeps the TV from going to its screen saver. The browser lets go by itself when the app leaves the screen.
+const stayAwake = async () => { try { if (playing && !document.hidden) { const w = await navigator.wakeLock.request('screen'); if (awake) awake.release(); awake = w; if (!playing) { awake = null; w.release(); } } else if (awake) { awake.release(); awake = null; } } catch (e) { console.warn('The TV may go to its screen saver: '+e.message); } };
+show.dataset.show = ''; label(); menu.append(show);
+show.addEventListener('click', () => { playing = !playing; label(); wait(); stayAwake(); });
+addEventListener('keydown', wait, true); document.addEventListener('visibilitychange', stayAwake);
+
 const mark = () => { document.documentElement.dataset.page = HOME3D.state.page; };
 addEventListener('resize', fit); fit(); mark();
 main.tabIndex = -1;
@@ -15,7 +26,7 @@ const shown = e => !e.disabled && e.getClientRects().length > 0;
 const list = root => [...root.querySelectorAll('button')].filter(shown);
 const key = e => JSON.stringify(e.dataset), here = () => nav.querySelector('[aria-current]');
 const go = e => { if (!e) return; e.focus({preventScroll:true}); if (main.contains(e)) e.scrollIntoView({block:'nearest'}); };
-const zone = () => ask || (main.contains(document.activeElement) ? main : nav);
+const zone = () => ask || (main.contains(document.activeElement) ? main : menu);
 
 // The panel rebuilds its buttons whenever data arrives: put the focus back on the same one.
 const restore = () => {
@@ -61,7 +72,7 @@ addEventListener('keydown', e => {
  const a = document.activeElement, z = zone(); if (!a || a == document.body) return restore();
  if (a == main) { if (d[0] < 0) go(here()); else if (d[1]) main.scrollBy(0, d[1]*300); return; }
  const next = nearest(a, list(z), d); if (next) return go(next); if (ask) return;
- if (z == nav) { if (d[0] > 0) { const all = list(main); if (all.length) go(all[0]); else main.focus({preventScroll:true}); } }
+ if (z == menu) { if (d[0] > 0) { const all = list(main); if (all.length) go(all[0]); else main.focus({preventScroll:true}); } }
  else if (d[0] < 0) go(here()); else if (d[1]) main.scrollBy(0, d[1]*300);
 }, true);
 go(here());

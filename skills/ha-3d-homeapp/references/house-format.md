@@ -30,6 +30,7 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 | `note` | Replaces the footer |
 | `palette` | Colours of the TV mode: `a`, `b` or `c`. See [TV mode](#tv-mode) |
 | `confirm` | Actions that ask first in TV mode. Default `['garage', 'off', 'clean']` |
+| `slideshow` | Seconds on each page when the slideshow button of the TV mode is on. Default 15 |
 
 Colours are always six-digit hex, such as `#d9d5cc`.
 
@@ -174,7 +175,7 @@ Plans often give heights above sea level. Take the height of the ground floor aw
 | Field | Shows |
 |---|---|
 | `cards` | Same format as above |
-| `ac` | `[{name, now, set, on}]`: air conditioning with minus, plus and on/off. Names must be unique |
+| `ac` | `[{name, now, set, on, mode}]`: air conditioning with minus, plus and on/off. Names must be unique. `mode` is optional, `'heat'`, `'cool'` or `'auto'`, and gives the card its colour and symbol on a TV; without it, the two temperatures decide |
 | `columns` | `{title, items:[[label, number]], color}`: columns, for example per day |
 | `bars` | `{title, unit, items:[[label, number]], color}`: horizontal bars |
 | `rows` | `[[label, value, class]]`: a plain list |

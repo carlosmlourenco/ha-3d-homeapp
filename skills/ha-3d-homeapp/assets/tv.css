@@ -10,10 +10,10 @@ html[data-tv] .wx b{font-size:16px;color:var(--acc)}
 html[data-tv] .wx strong{font-size:60px;margin-top:8px}
 html[data-tv] small{font-size:19px;color:var(--mut)}
 html[data-tv] nav{gap:8px}
-html[data-tv] nav button{border-radius:4px;border:1px solid transparent;padding:12px 14px;min-height:88px}
-html[data-tv] nav button b{font-size:26px}
-html[data-tv] nav button[aria-current]{background:var(--panel);border-color:var(--line)}
-html[data-tv] nav button[aria-current] svg{color:var(--acc)}
+html[data-tv] aside button{border-radius:4px;border:1px solid transparent;padding:12px 14px;min-height:88px}
+html[data-tv] aside button b{font-size:26px}
+html[data-tv] aside button[aria-current]{background:var(--panel);border-color:var(--line)}
+html[data-tv] aside button[aria-current] svg{color:var(--acc)}
 html[data-tv] main{padding:6px;min-height:0;overflow:hidden auto;scrollbar-width:none}
 html[data-tv] main:focus{outline:none;box-shadow:inset 3px 0 var(--acc)}
 html[data-tv] header{border-bottom:1px solid var(--line);padding-bottom:14px}
@@ -89,3 +89,21 @@ html[data-tv] .page .card{display:flex;flex-direction:column;justify-content:cen
 html[data-tv] .page.row{flex:none;grid-template-columns:repeat(3,minmax(0,1fr))}
 html[data-tv] .page.row .lamp{min-height:190px;padding:20px 28px}
 html[data-tv] .page.row .lamp b{font-size:32px}
+/* Air conditioning: the colour and the symbol say the mode from across the room. */
+html[data-tv] [data-mode]{position:relative;overflow:hidden;--tone:var(--line)}
+html[data-tv] [data-mode=heat]{--tone:var(--hot)}
+html[data-tv] [data-mode=cool]{--tone:var(--cold)}
+html[data-tv] [data-mode=auto]{--tone:var(--ok)}
+html[data-tv] .row .card[data-mode]{border-top-color:var(--tone)}
+html[data-tv] [data-mode]:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(to top,var(--tone),transparent 85%);opacity:.34}
+html[data-tv] [data-mode=off]:before{display:none}
+html[data-tv] [data-mode]>*{position:relative}
+html[data-tv] [data-mode]>.i{position:absolute;top:18px;right:20px;width:88px;height:88px;stroke-width:1.4;color:var(--tone)}
+html[data-tv] [data-mode=off]>.i,html[data-tv] [data-mode=off] .ac strong{color:var(--mut);opacity:.55}
+html[data-tv] [data-mode] .lamp.on{border-color:var(--tone)}
+html[data-tv] [data-mode] .lamp.on .sw{background:var(--tone)}
+/* Slideshow button, under the menu. */
+html[data-tv] [data-show]{display:flex;align-items:center;gap:14px;width:100%;margin-top:26px;text-align:left}
+html[data-tv] [data-show] b,html[data-tv] [data-show] small{display:block}
+html[data-tv] [data-show][aria-pressed=true]{background:var(--panel);border-color:var(--ok)}
+html[data-tv] [data-show][aria-pressed=true] svg{color:var(--ok)}

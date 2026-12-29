@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Casa 3D</string>
+    <string name="address_title">Endereço do painel</string>
+    <string name="address_help">O endereço seguro (https) da página. Só se escreve uma vez.</string>
+    <string name="address_bad">Este endereço não serve. Tem de começar por https e não pode ter espaços nem palavras-passe.</string>
+    <string name="open">Abrir</string>
+    <string name="loading">A abrir o painel…</string>
+    <string name="no_connection">Sem ligação ao painel</string>
+    <string name="not_secure">O certificado do painel não é válido</string>
+    <string name="server_error">O painel respondeu com o erro %1$d</string>
+    <string name="crashed">A TV não conseguiu desenhar o painel</string>
+    <string name="retry">Tentar de novo</string>
+    <string name="change">Mudar endereço</string>
+</resources>

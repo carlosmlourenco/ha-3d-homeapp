@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours of the app's own screens (address and errors). Same values as palette A in palette.css. -->
+<resources>
+    <color name="bg">#121A2B</color>
+    <color name="panel">#18223A</color>
+    <color name="line">#34435F</color>
+    <color name="ink">#F1EBDD</color>
+    <color name="mut">#A9B2C3</color>
+    <color name="acc">#E8A04C</color>
+    <style name="Panel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/acc</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="PanelButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:paddingStart">28dp</item>
+        <item name="android:paddingEnd">28dp</item>
+        <item name="android:background">@drawable/button</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

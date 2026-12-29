@@ -4,3 +4,11 @@
 /photos/
 /private/
 .DS_Store
+# Android TV app: build output and signing keys
+/android-tv/**/build/
+/android-tv/.gradle/
+/android-tv/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

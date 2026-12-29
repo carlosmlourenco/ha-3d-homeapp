@@ -37,7 +37,7 @@ Several floors, a garden with its real slopes, a drive, a pool and a pitched or 
 
 ### On a TV
 
-Add `?tv=1` to the address for a layout made for a TV remote, in one of three [palettes](skills/ha-3d-homeapp/assets/palette.css). There is a small [Android TV app](android-tv) that opens it.
+Add `?tv=1` to the address for a layout made for a TV remote, in one of four [palettes](skills/ha-3d-homeapp/assets/palette.css). There is a small [Android TV app](android-tv) that opens it.
 
 ![TV mode](mockups/example-tv.png)
 

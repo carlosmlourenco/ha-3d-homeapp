@@ -28,7 +28,7 @@ The file is JavaScript and starts with `window.HOUSE = {`. All positions are in 
 | `outdoor`, `status` | Texts for the menu and header |
 | `wallColor` | Default wall colour |
 | `note` | Replaces the footer |
-| `palette` | Colours of the TV mode: `a`, `b` or `c`. See [TV mode](#tv-mode) |
+| `palette` | Colours of the TV mode: `a`, `b`, `c` or `d`. See [TV mode](#tv-mode) |
 | `confirm` | Actions that ask first in TV mode. Default `['garage', 'off', 'clean']` |
 | `slideshow` | Seconds on each page when the auto-rotate button of the TV mode is on. Default 15 |
 

@@ -46,3 +46,19 @@ html[data-palette=c] {
   --hot:   #c43d17;  /* air conditioning, heating */
   --cold:  #1f6fa8;  /* air conditioning, cooling */
 }
+
+/* D: Golden Gate at dusk, violet sky, bridge orange and gold */
+html[data-palette=d] {
+  --bg:    #15193a;  /* background behind a question */
+  --bg2:   #33265a;  /* background, behind the house */
+  --panel: #211c40e0;  /* cards and buttons, slightly see-through */
+  --line:  #5b4a78;  /* thin lines and borders */
+  --ink:   #fff3e6;  /* main text */
+  --mut:   #d3c3d2;  /* small text */
+  --acc:   #ff7a4d;  /* highlight: selected button, titles */
+  --ok:    #7fd6c0;  /* all well: door closed, switch on, automatic */
+  --warm:  #ffc05e;  /* light on, warnings */
+  --hot:   #ff5c3a;  /* air conditioning, heating */
+  --cold:  #7cc4ff;  /* air conditioning, cooling */
+  --sky:   linear-gradient(to bottom, #15193a, #33265a 45%, #6b3157 78%, #a3483f);  /* the whole background, top to bottom */
+}

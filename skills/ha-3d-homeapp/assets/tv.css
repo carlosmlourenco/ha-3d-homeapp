@@ -1,5 +1,5 @@
 /* TV look: thin lines, square corners, typewriter labels. Colours are in palette.css. Drawn for 1920 x 1080; tv.js scales it. */
-html[data-tv]{--house:900px;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,"Roboto Mono",monospace;background:radial-gradient(120% 90% at 60% 40%,var(--bg2),var(--bg))!important}
+html[data-tv]{--house:900px;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,"Roboto Mono",monospace;background:var(--sky,radial-gradient(120% 90% at 60% 40%,var(--bg2),var(--bg)))!important}
 html[data-tv] body{overflow:hidden;color:var(--ink);font-size:23px}
 html[data-tv] #rain{opacity:.6}
 html[data-tv] #app{position:absolute;left:0;top:0;width:1920px;height:1080px;min-height:0;transform-origin:0 0;grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;padding:22px 32px} /* padding: if the TV cuts the edges, raise it to 27px 48px */

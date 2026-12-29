@@ -11,7 +11,7 @@ const TEXT = {
 const Q = new URLSearchParams(location.search), TV = Q.get('tv') == '1', root = document.documentElement;
 if (TV) { root.dataset.tv = ''; root.dataset.palette = [Q.get('palette'), H.palette].find(p => ['a','b','c'].includes(p)) || 'a'; }
 // Drawing quality: width in pixels, number of passes, passes per frame at first and later. A TV has a slow graphics chip.
-const DRAW = TV ? {width:1280, passes:32, first:2, next:2} : {width:1800, passes:128, first:16, next:6};
+const DRAW = TV ? {width:1280, passes:32, first:1, next:1} : {width:1800, passes:128, first:16, next:6};
 const T = {...(TEXT[(H.lang || 'en').slice(0, 2)] || TEXT.en), ...(H.text || {})};
 // A home has one floor (rooms, walls, items... at the top level) or a list of them in `floors`.
 const FLOORS = H.floors || [{name:T.apt, rooms:H.rooms, walls:H.walls, items:H.items, outside:H.outside, covered:H.covered, callouts:H.callouts, custom:H.custom, robot:H.robot}];
@@ -335,7 +335,10 @@ function pass(i) {
  const v3 = {sD:D, sC:z.C.map(v => v*sw), kD:Kd, kC:z.K, amb:z.K.map(v => v*.22), lP:l, lC:[1,.7,.4].map(v => v*(apt ? 1.5 : 1.1)*nl)}; for (const k in v3) gl.uniform3fv(u(k), v3[k]); gl.uniform2f(u('lK'), 4, 1); gl.uniform1i(u('nr'), s.rects.length); if (s.rects.length) { gl.uniform4fv(u('rc[0]'), s.rects.flat()); gl.uniform1fv(u('dy[0]'), s.day); gl.uniform1fv(u('lt[0]'), s.lit); } gl.uniform1f(u('fr'), i); gl.uniform1f(u('wet'), S.weather == 'rain' ? 1 : 0); dr('draw');
  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, E.acc.f); gl.useProgram(E.add.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.tmp.t); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
 }
-function loop() { raf = 0; if (!E || !cv.isConnected || !job.s) return; const k = job.n < 16 ? DRAW.first : DRAW.next; for (let i = 0; i < k && job.n < PASSES; i++) pass(job.n++); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, E.w, E.h); gl.useProgram(E.out.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.acc.t); gl.uniform1f(E.out.u('k'), 1/job.n); gl.uniform1f(E.out.u('ex'), job.z.ex); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); if (job.n < PASSES) raf = requestAnimationFrame(loop); }
+// On a TV the drawing gives way to the remote: it waits while the arrows are in use, and for the chip to finish one frame before asking for the next.
+let arrow = -1e9; if (TV) addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) arrow = performance.now(); }, true);
+const busy = () => TV && (performance.now()-arrow < 500 || (E.fence && gl.clientWaitSync(E.fence, 0, 0) == gl.TIMEOUT_EXPIRED));
+function loop() { raf = 0; if (!E || !cv.isConnected || !job.s) return; if (busy()) { raf = requestAnimationFrame(loop); return; } const k = job.n < 16 ? DRAW.first : DRAW.next; for (let i = 0; i < k && job.n < PASSES; i++) pass(job.n++); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, E.w, E.h); gl.useProgram(E.out.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.acc.t); gl.uniform1f(E.out.u('k'), 1/job.n); gl.uniform1f(E.out.u('ex'), job.z.ex); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); if (TV) { gl.deleteSync(E.fence || null); E.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } if (job.n < PASSES) raf = requestAnimationFrame(loop); }
 
 // ---------- rain and stars behind the house ----------
 const rc = document.getElementById('rain'), rx = rc.getContext('2d'), drops = Array.from({length:260}, (_, i) => [halton(i,2), halton(i,3), .5+halton(i,5)]), still = TV || matchMedia('(prefers-reduced-motion:reduce)').matches; let rr = 0;

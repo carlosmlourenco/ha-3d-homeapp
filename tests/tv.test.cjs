@@ -72,6 +72,23 @@ test('the picture comes back after the graphics chip resets', '?tv=1', async p =
  assert.equal((await c()).v, 'hidden'); await p.evaluate(() => HOME3D.set({lights:{living:true}}));
  await p.evaluate(() => x.restoreContext()); await p.waitForTimeout(1500); const r = await c(); assert.equal(r.v, 'visible'); assert.ok(r.a > 0);
 });
+// Counts what the engine draws: `passes` in all, and `most` in one frame.
+const COUNT = () => { const g = WebGL2RenderingContext.prototype, clear = g.clear; let frame = 0; window.passes = 0; window.most = 0; const tick = () => { frame = 0; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+ g.clear = function (m) { if (m == (this.COLOR_BUFFER_BIT | this.DEPTH_BUFFER_BIT)) { passes++; most = Math.max(most, ++frame); } return clear.call(this, m); }; };
+const SLOW = {timeout:60000}; // computers without a graphics chip take their time
+const redraw = p => p.evaluate(() => { passes = 0; HOME3D.set({lights:{kitchen:!HOME3D.state.lights.kitchen}}); }), drawn = p => p.evaluate(() => passes);
+test('the drawing waits while the arrows are in use', '?tv=1', async p => {
+ await p.waitForFunction(() => passes >= 32, null, SLOW); await redraw(p); await press(p, 'ArrowDown'); await p.waitForTimeout(30); const before = await drawn(p);
+ for (let i = 0; i < 4; i++) { await p.waitForTimeout(150); assert.equal(await drawn(p), before, 'it drew between two arrows'); await press(p, i%2 ? 'ArrowDown' : 'ArrowUp'); }
+ await p.waitForFunction(() => passes == 32, null, SLOW); // it finishes afterwards, with no pass lost or repeated
+ assert.equal(await p.evaluate(() => most), 1, 'more than one pass in a frame');
+}, {init:COUNT, viewport:{width:640, height:360}});
+test('OK does not hold the drawing back', '?tv=1', async p => {
+ await p.waitForFunction(() => passes >= 32, null, SLOW); await at(p, '[data-a=blinds]'); await p.evaluate(() => { passes = 0; }); await press(p, 'Enter'); await p.waitForTimeout(250); assert.ok(await drawn(p) > 0);
+}, {init:COUNT, viewport:{width:640, height:360}});
+test('without tv: arrows do not hold the drawing back', '', async p => {
+ await p.waitForFunction(() => passes >= 16); await redraw(p); await press(p, 'ArrowDown'); await p.waitForTimeout(250); assert.ok(await drawn(p) > 6);
+}, {init:COUNT, viewport:{width:900, height:600}});
 test('focus survives new data', '?tv=1', async p => {
  await at(p, '[data-v=bld]'); await p.evaluate(() => HOME3D.set({weather:'rain'})); await p.waitForTimeout(50);
  assert.equal(await focus(p), '{"v":"bld"}');

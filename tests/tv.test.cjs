@@ -137,7 +137,7 @@ test('slideshow', '?tv=1', async p => {
 });
 test('without tv: no slideshow', '', async p => assert.equal(await p.locator('[data-show]').count(), 0));
 test('palette b', '?tv=1&palette=b', async p => assert.equal(await css(p, '--acc'), '#e2714a'));
-test('palette d', '?tv=1&palette=d', async p => { assert.equal(await css(p, '--acc'), '#ff7a4d'); assert.match(await p.evaluate(() => getComputedStyle(document.documentElement).backgroundImage), /^linear-gradient/); });
+test('palette d', '?tv=1&palette=d', async p => assert.equal(await css(p, '--acc'), '#4df0c8'));
 test('unknown palette', '?tv=1&palette=x', async p => assert.equal(await css(p, '--acc'), '#e8a04c'));
 tests.push({name:'colours live only in palette.css', run:() => { for (const f of ['tv.css', 'tv.js']) assert.doesNotMatch(fs.readFileSync(path.join(skill, 'assets', f), 'utf8'), /#[0-9a-f]{3,8}\b(?=[;,})\s!'"])|rgba?\(|hsla?\(/i, f); }});
 

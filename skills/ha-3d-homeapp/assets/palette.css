@@ -47,18 +47,17 @@ html[data-palette=c] {
   --cold:  #1f6fa8;  /* air conditioning, cooling */
 }
 
-/* D: Golden Gate at dusk, violet sky, bridge orange and gold */
+/* D: duotone, plain deep blue and aqua. Only the air conditioning has colours of its own */
 html[data-palette=d] {
-  --bg:    #15193a;  /* background behind a question */
-  --bg2:   #33265a;  /* background, behind the house */
-  --panel: #211c40e0;  /* cards and buttons, slightly see-through */
-  --line:  #5b4a78;  /* thin lines and borders */
-  --ink:   #fff3e6;  /* main text */
-  --mut:   #d3c3d2;  /* small text */
-  --acc:   #ff7a4d;  /* highlight: selected button, titles */
-  --ok:    #7fd6c0;  /* all well: door closed, switch on, automatic */
-  --warm:  #ffc05e;  /* light on, warnings */
-  --hot:   #ff5c3a;  /* air conditioning, heating */
-  --cold:  #7cc4ff;  /* air conditioning, cooling */
-  --sky:   linear-gradient(to bottom, #15193a, #33265a 45%, #6b3157 78%, #a3483f);  /* the whole background, top to bottom */
+  --bg:    #0a1636;  /* background behind a question */
+  --bg2:   #0a1636;  /* background, behind the house: the same, so it is plain */
+  --panel: #122250;  /* cards and buttons */
+  --line:  #2f4684;  /* thin lines and borders */
+  --ink:   #ffffff;  /* main text */
+  --mut:   #b3c3ea;  /* small text */
+  --acc:   #4df0c8;  /* highlight: selected button, titles */
+  --ok:    #4df0c8;  /* all well: door closed, switch on, automatic */
+  --warm:  #4df0c8;  /* light on, warnings */
+  --hot:   #ff6a55;  /* air conditioning, heating */
+  --cold:  #6cbcff;  /* air conditioning, cooling */
 }

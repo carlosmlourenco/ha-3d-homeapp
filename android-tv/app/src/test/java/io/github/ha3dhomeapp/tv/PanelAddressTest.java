@@ -16,7 +16,7 @@ public class PanelAddressTest {
     }
     @Test public void keepsTvModeAndPalette() {
         same("https://casa.example/p.html?tv=1", "https://casa.example/p.html?tv=1");
-        same("https://casa.example/p.html?tv=1&palette=b", "https://casa.example/p.html?tv=1&palette=b");
+        same("https://casa.example/p.html?palette=b&tv=1", "https://casa.example/p.html?tv=0&palette=b");
     }
     @Test public void refusesWhatIsNotASafeAddress() {
         for (String s : new String[]{"", "   ", null, "http://casa.example", "javascript:alert(1)", "file:///sdcard/a.html", "https://", "casa example", "https://user:pass@casa.example/"}) bad(s);

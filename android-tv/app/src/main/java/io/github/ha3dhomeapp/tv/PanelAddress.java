@@ -2,7 +2,8 @@ package io.github.ha3dhomeapp.tv;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** Checks and completes the address of the panel. */
@@ -18,8 +19,10 @@ final class PanelAddress {
         if (u == null || !"https".equalsIgnoreCase(u.getScheme()) || u.getHost() == null || u.getRawUserInfo() != null)
             throw new IllegalArgumentException("not a safe address");
         String query = u.getRawQuery();
-        if (query == null || query.isEmpty()) query = "tv=1";
-        else if (!Arrays.asList(query.split("&")).contains("tv=1")) query += "&tv=1";
+        List<String> parts = new ArrayList<>();
+        if (query != null) for (String part : query.split("&")) if (!part.isEmpty() && (part.equals("tv=1") ? !parts.contains(part) : !part.equals("tv") && !part.startsWith("tv="))) parts.add(part);
+        if (!parts.contains("tv=1")) parts.add("tv=1");
+        query = String.join("&", parts);
         String path = u.getRawPath() == null || u.getRawPath().isEmpty() ? "/" : u.getRawPath();
         return "https://" + u.getRawAuthority() + path + "?" + query + (u.getRawFragment() == null ? "" : "#" + u.getRawFragment());
     }

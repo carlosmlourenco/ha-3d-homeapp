@@ -82,50 +82,55 @@ html[data-palette=c] {
 }
 
 /* TV look: thin lines, square corners, typewriter labels. Colours are in palette.css. Drawn for 1920 x 1080; tv.js scales it. */
-html[data-tv]{--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,"Roboto Mono",monospace;background:radial-gradient(120% 90% at 60% 40%,var(--bg2),var(--bg))!important}
-html[data-tv] body{overflow:hidden;color:var(--ink);font-size:20px}
+html[data-tv]{--house:900px;--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,"Roboto Mono",monospace;background:radial-gradient(120% 90% at 60% 40%,var(--bg2),var(--bg))!important}
+html[data-tv] body{overflow:hidden;color:var(--ink);font-size:23px}
 html[data-tv] #rain{opacity:.6}
-html[data-tv] #app{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;grid-template-columns:330px minmax(0,1fr);padding:27px 48px;gap:36px}
-html[data-tv] aside{background:none;border-right:1px solid var(--line);padding:10px 28px 10px 0}
+html[data-tv] #app{position:absolute;left:0;top:0;width:1920px;height:1080px;min-height:0;transform-origin:0 0;grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;padding:22px 32px} /* padding: if the TV cuts the edges, raise it to 27px 48px */
+html[data-tv] aside{background:none;border-right:1px solid var(--line);padding:4px 20px 4px 0}
 html[data-tv] .wx{padding:0}
 html[data-tv] .wx b,html[data-tv] .cs,html[data-tv] .card>small:first-child,html[data-tv] .seg button,html[data-tv] .clock .dd,html[data-tv] header p{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
 html[data-tv] .wx b{font-size:16px;color:var(--acc)}
 html[data-tv] .wx strong{font-size:60px;margin-top:8px}
-html[data-tv] small{font-size:16px;color:var(--mut)}
+html[data-tv] small{font-size:19px;color:var(--mut)}
 html[data-tv] nav{gap:8px}
-html[data-tv] nav button{border-radius:4px;border:1px solid transparent;padding:14px 16px;min-height:76px}
-html[data-tv] nav button b{font-size:21px}
+html[data-tv] nav button{border-radius:4px;border:1px solid transparent;padding:12px 14px;min-height:88px}
+html[data-tv] nav button b{font-size:26px}
 html[data-tv] nav button[aria-current]{background:var(--panel);border-color:var(--line)}
 html[data-tv] nav button[aria-current] svg{color:var(--acc)}
-html[data-tv] main{padding:6px;height:1026px;overflow:hidden auto;scrollbar-width:none}
+html[data-tv] main{padding:6px;min-height:0;overflow:hidden auto;scrollbar-width:none}
 html[data-tv] main:focus{outline:none;box-shadow:inset 3px 0 var(--acc)}
 html[data-tv] header{border-bottom:1px solid var(--line);padding-bottom:14px}
-html[data-tv] h1{font-size:40px;letter-spacing:-.02em}
-html[data-tv] header p,html[data-tv] .clock .dd{font-size:15px;color:var(--mut)}
-html[data-tv] .clock b{font-size:40px;color:var(--ink)}
+html[data-tv] h1{font-size:46px;letter-spacing:-.02em}
+html[data-tv] header p,html[data-tv] .clock .dd{font-size:18px;color:var(--mut)}
+html[data-tv] .clock b{font-size:56px;color:var(--ink)}
 html[data-tv] .sim,html[data-tv] .note,html[data-tv] .phone{display:none}
 html[data-tv] .seg{background:none;border:1px solid var(--line);border-radius:4px;margin-top:14px}
-html[data-tv] .seg button{border-radius:2px;font-size:15px}
+html[data-tv] .seg button{border-radius:2px;font-size:18px}
 html[data-tv] .seg [aria-pressed=true]{background:var(--acc);color:var(--bg)}
-html[data-tv] #stage{min-height:0;margin-top:-70px}
-html[data-tv] #scene{width:min(100%,calc(670px*var(--r)))}
+html[data-tv] #stage{min-height:0}
+html[data-tv] #scene{width:min(100%,calc(var(--house)*var(--r)))}
 html[data-tv] #scene svg{pointer-events:none}
+/* TV browsers before 2021 know neither aspect-ratio nor inset */
+html[data-tv] #scene:before{content:"";display:block;padding-top:calc(100%/var(--r))}
+html[data-tv] #scene canvas,html[data-tv] #scene svg,html[data-tv] #rain{top:0;left:0}
+html[data-tv] #stage+.note{display:block;grid-area:2/1/3/3;align-self:center;z-index:1;font-size:26px}
+html[data-tv] #d{display:none}
 html[data-tv] .ct{font-size:21px;fill:var(--ink);stroke:var(--bg);stroke-width:4px}
 html[data-tv] .ct.ok{fill:var(--ok)}
 html[data-tv] .ct.warm{fill:var(--warm)}
 html[data-tv] .cl{stroke:var(--mut)}
 html[data-tv] .cs{font-size:12.5px;fill:var(--mut);stroke:var(--bg);stroke-width:4px}
-html[data-tv] .acts{margin:0 0 16px;gap:14px}
+html[data-tv] .acts{margin:0;gap:12px;flex-wrap:nowrap}
 html[data-tv] .acts button,html[data-tv] .ask button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:4px;padding:14px 22px;font-size:19px;color:var(--ink);background:var(--panel)}
 html[data-tv] .acts .on{color:var(--warm)}
-html[data-tv] .row{gap:18px}
+html[data-tv] .row,html[data-tv] .page{gap:18px}
 html[data-tv] .card,html[data-tv] .lamp{background:var(--panel);border:1px solid var(--line);border-radius:4px}
 html[data-tv] .card{border-top:3px solid var(--acc);padding:14px 22px}
-html[data-tv] .card>small:first-child{font-size:14px}
-html[data-tv] .big{font-size:44px;font-weight:400}
+html[data-tv] .card>small:first-child{font-size:17px}
+html[data-tv] .big{font-size:52px;font-weight:400}
 html[data-tv] .row .card:nth-child(2){border-top-color:var(--warm)}
 html[data-tv] .row .card:nth-child(3){border-top-color:var(--ok)}
-html[data-tv] .lamp{min-height:92px}
+html[data-tv] .lamp{min-height:110px}
 html[data-tv] .lamp.on{background:var(--panel);border-color:var(--warm)}
 html[data-tv] .sw,html[data-tv] .bar,html[data-tv] .ac button{background:var(--line)}
 html[data-tv] .sw:after{background:var(--ink)}
@@ -137,12 +142,36 @@ html[data-tv] .w{color:var(--warm)}
 html[data-tv] .g{color:var(--ok)}
 html[data-tv] button:focus{outline:4px solid var(--acc);outline-offset:3px}
 html[data-tv] .seg button:focus{outline-color:var(--ink)}
-html[data-tv] .ask{position:absolute;inset:0;z-index:9;display:grid;place-items:center}
-html[data-tv] .ask:before{content:"";position:absolute;inset:-100vmax;background:var(--bg);opacity:.8}
+html[data-tv] .ask{position:absolute;top:0;right:0;bottom:0;left:0;z-index:9;display:grid;place-items:center}
+html[data-tv] .ask:before{content:"";position:absolute;top:-100vmax;right:-100vmax;bottom:-100vmax;left:-100vmax;background:var(--bg);opacity:.8}
 html[data-tv] .ask>div{position:relative;min-width:620px;padding:36px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:4px}
 html[data-tv] .ask h2{font-size:32px;margin:0 0 28px}
 html[data-tv] .ask p{display:flex;gap:18px;margin:0}
 html[data-tv] .ask button{flex:1;justify-content:center;min-height:68px;border-color:var(--mut)}
+
+/* Home: the house takes the whole height, the title and the clock sit in its empty corners, buttons and cards share one line below. */
+html[data-page=home] main{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 14px;overflow:hidden}
+html[data-page=home] header{grid-area:1/1/2/3;z-index:1;border:0;padding:0}
+html[data-page=home] header+div:not(.sim){grid-area:2/1/3/3;z-index:1;justify-self:start;align-self:start}
+html[data-page=home] #stage{grid-area:1/1/3/3;margin:0;place-items:end center}
+html[data-page=home] .acts{grid-area:3/1/4/2}
+html[data-page=home] .acts button{height:100%}
+html[data-page=home] .row{grid-area:3/2/4/3;display:flex;gap:12px}
+html[data-page=home] .row .card{flex:1;min-width:0;padding:10px 16px;white-space:nowrap;overflow:hidden}
+html[data-page=home] .row .card>small:last-child:not(.w){display:none}
+html[data-page=home] .big{font-size:42px}
+/* Other pages: larger, and stretched to the bottom of the screen. */
+html[data-tv] .page{--col:230px;flex:1;margin-top:18px}
+html[data-tv] .page h2{font-size:26px}
+html[data-tv] .page .kv,html[data-tv] .page .br{font-size:26px}
+html[data-tv] .page .kv{padding:18px 0}
+html[data-tv] .page .ac{margin:28px 0}
+html[data-tv] .page .ac button{width:76px;height:76px;font-size:36px}
+html[data-tv] .page .ac strong{font-size:92px}
+html[data-tv] .page .card{display:flex;flex-direction:column;justify-content:center}
+html[data-tv] .page.row{flex:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-tv] .page.row .lamp{min-height:190px;padding:20px 28px}
+html[data-tv] .page.row .lamp b{font-size:32px}
 
 </style></head><body><canvas id="rain" aria-hidden="true"></canvas><div id="app"><aside>
 <div class="wx"><b id="hn"></b><div><strong id="ot"></strong><small><span id="wt"></span><br><span id="d"></span></small></div></div><nav id="nav"></nav></aside><main id="m"></main></div>
@@ -547,7 +576,7 @@ function pass(i) {
  const v3 = {sD:D, sC:z.C.map(v => v*sw), kD:Kd, kC:z.K, amb:z.K.map(v => v*.22), lP:l, lC:[1,.7,.4].map(v => v*(apt ? 1.5 : 1.1)*nl)}; for (const k in v3) gl.uniform3fv(u(k), v3[k]); gl.uniform2f(u('lK'), 4, 1); gl.uniform1i(u('nr'), s.rects.length); if (s.rects.length) { gl.uniform4fv(u('rc[0]'), s.rects.flat()); gl.uniform1fv(u('dy[0]'), s.day); gl.uniform1fv(u('lt[0]'), s.lit); } gl.uniform1f(u('fr'), i); gl.uniform1f(u('wet'), S.weather == 'rain' ? 1 : 0); dr('draw');
  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindFramebuffer(gl.FRAMEBUFFER, E.acc.f); gl.useProgram(E.add.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.tmp.t); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
 }
-function loop() { raf = 0; if (!cv.isConnected || !job.s) return; const k = job.n < 16 ? DRAW.first : DRAW.next; for (let i = 0; i < k && job.n < PASSES; i++) pass(job.n++); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, E.w, E.h); gl.useProgram(E.out.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.acc.t); gl.uniform1f(E.out.u('k'), 1/job.n); gl.uniform1f(E.out.u('ex'), job.z.ex); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); if (job.n < PASSES) raf = requestAnimationFrame(loop); }
+function loop() { raf = 0; if (!E || !cv.isConnected || !job.s) return; const k = job.n < 16 ? DRAW.first : DRAW.next; for (let i = 0; i < k && job.n < PASSES; i++) pass(job.n++); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, E.w, E.h); gl.useProgram(E.out.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, E.acc.t); gl.uniform1f(E.out.u('k'), 1/job.n); gl.uniform1f(E.out.u('ex'), job.z.ex); gl.bindVertexArray(E.e); gl.drawArrays(gl.TRIANGLES, 0, 3); if (job.n < PASSES) raf = requestAnimationFrame(loop); }
 
 // ---------- rain and stars behind the house ----------
 const rc = document.getElementById('rain'), rx = rc.getContext('2d'), drops = Array.from({length:260}, (_, i) => [halton(i,2), halton(i,3), .5+halton(i,5)]), still = TV || matchMedia('(prefers-reduced-motion:reduce)').matches; let rr = 0;
@@ -568,7 +597,7 @@ const roomsPage = () => head(T.rooms, `${nOn()} ${T.nOn}`) + `<div class="page r
 const card = c => `<div class="card ${c.warn ? 'warn' : ''}"><small>${esc(c.title)}</small><div class="big">${esc(val(c.value))} <small>${esc(c.unit || '')}</small></div><small class="${c.warn ? 'w' : ''}">${esc(val(c.note))}</small></div>`;
 const acCard = a => { const i = S.ac.findIndex(q => q.name == a.name), q = S.ac[i], n = esc(q.name); return `<div class="card"><h2>${n}</h2><small>${T.nowAt} ${q.now}°</small><div class="ac"><button data-t="${i},-1" aria-label="${T.lower} ${n}">−</button><strong>${q.set}°</strong><button data-t="${i},1" aria-label="${T.raise} ${n}">+</button></div><button class="lamp ${q.on ? 'on' : ''}" data-ac="${i}" aria-pressed="${!!q.on}"><span>${q.on ? (q.set < q.now ? T.cooling : T.heating) : T.acOff}</span><span class="sw"></span></button></div>`; };
 const bars = b => { const top = Math.max(...b.items.map(q => q[1])); return `<div class="card"><h2>${esc(b.title)}</h2>${b.items.map(([n, v]) => `<div class="br"><span>${esc(n)}</span><b>${v.toLocaleString(H.lang || 'en')} ${esc(b.unit || '')}</b><div class="bar"><i style="width:${v/top*100}%;background:${b.color || 'var(--blue)'}"></i></div></div>`).join('')}</div>`; };
-const columns = b => { const top = Math.max(...b.items.map(q => q[1])); return `<div class="card"><h2>${esc(b.title)}</h2><div class="cols">${b.items.map(([n, v]) => `<div><small>${v.toLocaleString(H.lang || 'en')}</small><i style="height:${v/top*130}px;background:${b.color || 'var(--blue)'}"></i><small>${esc(n)}</small></div>`).join('')}</div></div>`; };
+const columns = b => { const top = Math.max(...b.items.map(q => q[1])); return `<div class="card"><h2>${esc(b.title)}</h2><div class="cols">${b.items.map(([n, v]) => `<div><small>${v.toLocaleString(H.lang || 'en')}</small><i style="height:calc(${v/top}*var(--col,130px));background:${b.color || 'var(--blue)'}"></i><small>${esc(n)}</small></div>`).join('')}</div></div>`; };
 const customPage = p => head(p.title, val(p.sub)) + `<div class="page">${p.cards ? `<div class="row">${p.cards.map(card).join('')}</div>` : ''}${p.ac ? `<div class="row">${p.ac.map(acCard).join('')}</div>` : ''}${p.columns ? columns(p.columns) : ''}${p.bars ? bars(p.bars) : ''}${p.rows ? `<div class="card">${p.rows.map(kv).join('')}</div>` : ''}</div>`;
 function tick() { const n = when(), set = (s, t) => document.querySelectorAll(s).forEach(e => e.textContent = t), l = H.lang || 'en'; set('.t', n.toLocaleTimeString(l, {hour:'2-digit', minute:'2-digit'})); set('.dd,#d', n.toLocaleDateString(l, {weekday:'long', day:'numeric', month:'long'})); set('#wt', T[S.weather]); }
 function draw() { const list = pages(), p = list.find(q => q.id == S.page) || list[0]; document.title = H.name; document.getElementById('hn').textContent = H.name; document.getElementById('ot').textContent = H.outdoor ?? '';
@@ -581,7 +610,11 @@ addEventListener('input', e => { if (e.target.id == 'hr') { S.hour = +e.target.v
 let was = mobile(); addEventListener('resize', () => { if (mobile() != was) { was = mobile(); draw(); } }); setInterval(() => { tick(); if (S.hour == null && new Date().getMinutes()%5 == 0) paint(); }, 60000);
 // Hook for real data: HOME3D.set({lights:{living:true}, blinds:{living:40}, weather:'rain'})
 window.HOME3D = {state:S, tv:TV, text:T, set(p) { for (const k in p) S[k] = p[k] && typeof p[k] == 'object' && !Array.isArray(p[k]) ? {...S[k], ...p[k]} : p[k]; draw(); }};
-try { initGL(); } catch (e) { console.error(e); E = null; } draw(); new ResizeObserver(() => { if (E && cv.clientWidth && Math.abs(cv.clientWidth*Math.min(devicePixelRatio || 1, 2)-E.w) > 2 && E.w < DRAW.width) paint(); }).observe(cv);
+const startGL = () => { try { initGL(); } catch (e) { console.error(e); E = null; } };
+// The browser may drop the graphics chip, for example when a TV sleeps: hide the empty picture and draw it again when the chip is back.
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); E = null; job.key = ''; cv.style.visibility = 'hidden'; });
+cv.addEventListener('webglcontextrestored', () => { startGL(); cv.style.visibility = ''; paint(); });
+startGL(); draw(); new ResizeObserver(() => { if (E && cv.clientWidth && Math.abs(cv.clientWidth*Math.min(devicePixelRatio || 1, 2)-E.w) > 2 && E.w < DRAW.width) paint(); }).observe(cv);
 })();
 
 </script>
@@ -593,8 +626,10 @@ const H = window.HOUSE, T = HOME3D.text, app = document.getElementById('app'), n
 const CONFIRM = H.confirm || ['garage', 'off', 'clean'];
 let last = null, page = HOME3D.state.page, ask = null, sure = false;
 
-const fit = () => { app.style.transform = `scale(${Math.min(innerWidth/1920, innerHeight/1080)})`; };
-addEventListener('resize', fit); fit();
+// Drawn for 1920 x 1080 and scaled. Whatever is left over on wider or taller screens is used too, so there are no empty bands.
+const fit = () => { const k = Math.min(innerWidth/1920, innerHeight/1080); app.style.width = innerWidth/k+'px'; app.style.height = innerHeight/k+'px'; app.style.transform = `scale(${k})`; };
+const mark = () => { document.documentElement.dataset.page = HOME3D.state.page; };
+addEventListener('resize', fit); fit(); mark();
 main.tabIndex = -1;
 
 const shown = e => !e.disabled && e.getClientRects().length > 0;
@@ -605,6 +640,7 @@ const zone = () => ask || (main.contains(document.activeElement) ? main : nav);
 
 // The panel rebuilds its buttons whenever data arrives: put the focus back on the same one.
 const restore = () => {
+ mark(); if (ask && !ask.still()) return close(); // the garage opened by itself, say: the question no longer fits
  if (HOME3D.state.page != page) { page = HOME3D.state.page; main.scrollTop = 0; }
  const a = document.activeElement; if (a && a != document.body && a.isConnected) return;
  go(list(ask || app).find(e => key(e) == last) || (ask ? list(ask)[0] : here()));
@@ -612,15 +648,15 @@ const restore = () => {
 addEventListener('focusin', e => { if (e.target.matches('button') && !(ask && !ask.contains(e.target))) last = key(e.target); });
 new MutationObserver(restore).observe(app, {childList:true, subtree:true});
 
-const close = () => { if (!ask) return false; const b = ask.button; ask.remove(); ask = null; last = b; restore(); return true; };
+const close = () => { if (!ask) return false; const b = ask.button; clearTimeout(ask.timer); ask.remove(); ask = null; last = b; restore(); return true; };
 function question(b) {
  const what = b.textContent, k = key(b); ask = document.createElement('div'); ask.className = 'ask'; ask.button = k;
  ask.setAttribute('role', 'alertdialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'askt');
  ask.innerHTML = '<div><h2 id="askt"></h2><p><button data-c="no"></button><button data-c="yes"></button></p></div>';
  const [no, yes] = ask.querySelectorAll('button'); ask.querySelector('h2').textContent = what + '?'; no.textContent = T.cancel; yes.textContent = T.confirm;
- // If the button changed meanwhile (the garage opened by itself, say), the answer no longer fits the question.
- ask.yes = () => { close(); const now = list(main).find(e => key(e) == k); if (now && now.textContent == what) { sure = true; try { now.click(); } finally { sure = false; } } };
- app.append(ask); go(no);
+ ask.still = () => list(main).find(e => key(e) == k && e.textContent == what);
+ ask.yes = () => { const now = ask.still(); close(); if (now) { sure = true; try { now.click(); } finally { sure = false; } } };
+ ask.timer = setTimeout(close, 30000); app.append(ask); go(no);
 }
 addEventListener('click', e => {
  const b = e.target.closest && e.target.closest('button'); if (sure || !b) return;

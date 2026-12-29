@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">3D Home</string>
     <string name="address_title">Address of your panel</string>
-    <string name="address_help">The secure address (https) of the page. You only write it once.</string>
+    <string name="address_help">The secure address (https) of the page. You only write it once. To change it later, hold the Back button.</string>
     <string name="address_hint" translatable="false">https://</string>
     <string name="address_bad">This address does not work. It must start with https and have no spaces or passwords.</string>
     <string name="open">Open</string>
@@ -11,6 +11,9 @@
     <string name="not_secure">The panel\'s certificate is not valid</string>
     <string name="server_error">The panel answered with error %1$d</string>
     <string name="crashed">The TV could not draw the panel</string>
+    <string name="elsewhere">The panel tried to open another site: %1$s</string>
+    <string name="no_tv_mode">This page has no TV mode</string>
+    <string name="old_browser">This TV needs a newer Android System WebView. Update it in the Play Store.</string>
     <string name="retry">Try again</string>
     <string name="change">Change address</string>
 </resources>

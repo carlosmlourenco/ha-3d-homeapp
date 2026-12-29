@@ -58,8 +58,19 @@ test('confirmation', '?tv=1', async p => {
 });
 test('a question about something that has changed is dropped', '?tv=1', async p => {
  await at(p, '[data-a=clean]'); await press(p, 'Enter'); await p.evaluate(() => HOME3D.set({cleaning:true})); // now the button says Stop
- assert.match(await focus(p), /"c":/); await press(p, 'ArrowRight', 'Enter');
- assert.equal((await state(p)).cleaning, true); assert.equal(await p.locator('[role=alertdialog]').count(), 0);
+ await p.waitForTimeout(50); assert.equal(await p.locator('[role=alertdialog]').count(), 0); assert.equal(await focus(p), '{"a":"clean"}');
+ await press(p, 'Enter'); assert.equal((await state(p)).cleaning, true); assert.equal(await focus(p), '{"c":"no"}');
+});
+test('a forgotten question closes', '?tv=1', async p => {
+ await p.clock.install(); await p.reload(); await at(p, '[data-a=off]'); await press(p, 'Enter'); await p.clock.runFor(31000);
+ assert.equal(await p.locator('[role=alertdialog]').count(), 0); assert.equal((await state(p)).lights.kitchen, true);
+});
+test('the picture comes back after the graphics chip resets', '?tv=1', async p => {
+ const c = () => p.evaluate(() => { const c = document.querySelector('#scene canvas'), g = c.getContext('webgl2'), d = new Uint8Array(4); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(c.width/2, c.height/2, 1, 1, g.RGBA, g.UNSIGNED_BYTE, d); return {v:getComputedStyle(c).visibility, a:d[3]}; });
+ await p.waitForTimeout(1500); assert.ok((await c()).a > 0);
+ await p.evaluate(() => { window.x = document.querySelector('#scene canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); }); await p.waitForTimeout(200);
+ assert.equal((await c()).v, 'hidden'); await p.evaluate(() => HOME3D.set({lights:{living:true}}));
+ await p.evaluate(() => x.restoreContext()); await p.waitForTimeout(1500); const r = await c(); assert.equal(r.v, 'visible'); assert.ok(r.a > 0);
 });
 test('focus survives new data', '?tv=1', async p => {
  await at(p, '[data-v=bld]'); await p.evaluate(() => HOME3D.set({weather:'rain'})); await p.waitForTimeout(50);
@@ -76,11 +87,14 @@ test('a long page without buttons scrolls', '?tv=1', async p => {
  await press(p, 'ArrowDown'); assert.ok(await top() > 100); await press(p, 'ArrowLeft'); assert.equal(await focus(p), '{"p":"p1"}');
 });
 test('no WebGL2', '?tv=1', async p => {
+ assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#stage+.note')).display), 'block');
  await press(p, 'ArrowDown', 'Enter'); assert.equal((await state(p)).page, 'rooms');
 }, {init:() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t == 'webgl2' ? null : g.call(this, t, ...a); }; }, errors:true});
-for (const [w, h, dpr] of [[1920,1080,1], [960,540,2], [1440,800,1]]) test(`fits ${w}x${h}`, '?tv=1', async p => {
- const r = await p.evaluate(() => ({b:Math.max(...[...document.querySelectorAll('#m .card:not(.phone)')].map(e => e.getBoundingClientRect().bottom)), a:Math.max(...[...document.querySelectorAll('#m .acts button')].map(e => e.getBoundingClientRect().right)), s:document.getElementById('scene').getBoundingClientRect().height}));
- assert.ok(r.b <= h && r.b > h*.8, JSON.stringify(r)); assert.ok(r.a <= w); assert.ok(r.s > h*.4, JSON.stringify(r));
+for (const [w, h, dpr] of [[1920,1080,1], [960,540,2], [1440,800,1], [1440,700,1], [1280,800,1]]) test(`fits ${w}x${h}`, '?tv=1', async p => {
+ const r = await p.evaluate(() => ({b:Math.max(...[...document.querySelectorAll('#m .card:not(.phone)')].map(e => e.getBoundingClientRect().bottom)), a:Math.max(...[...document.querySelectorAll('#m .acts button')].map(e => e.getBoundingClientRect().right)), s:document.getElementById('scene').getBoundingClientRect(), app:document.getElementById('app').getBoundingClientRect()}));
+ assert.ok(r.b <= h && r.b > h*.8, JSON.stringify(r)); assert.ok(r.a <= w); assert.ok(r.s.top >= 0 && r.s.bottom <= h && r.s.right <= w+1, JSON.stringify(r.s));
+ assert.ok(r.s.height > h*.78 || r.s.width > w*.75, 'the house is small: '+JSON.stringify(r.s));
+ assert.ok(Math.abs(r.app.width-w) < 2 && Math.abs(r.app.height-h) < 2, 'the panel does not fill the screen: '+JSON.stringify(r.app));
 }, {viewport:{width:w, height:h}, deviceScaleFactor:dpr});
 test('palette b', '?tv=1&palette=b', async p => assert.equal(await css(p, '--acc'), '#e2714a'));
 test('unknown palette', '?tv=1&palette=x', async p => assert.equal(await css(p, '--acc'), '#e8a04c'));

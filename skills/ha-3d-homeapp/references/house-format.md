@@ -193,6 +193,8 @@ Add `?tv=1` to the page's address for a layout made for a television and a remot
 - The arrows move between buttons and OK presses them. The picture of the house does not react.
 - `confirm` lists the actions that ask first: `garage`, `off`, `clean`, `blinds`. The question opens on Cancel.
 - The house is drawn at a lower quality, because TVs have slow graphics chips. The numbers are in `DRAW`, near the top of `engine.js`.
+- The layout fills the whole screen, whatever its shape. If a TV cuts the edges, raise the `padding` of `#app` at the top of `tv.css`.
+- A question closes by itself after 30 seconds, or as soon as its button changes.
 - On a computer, the arrow keys, Enter and Escape do the same as the remote.
 
 ### Colours

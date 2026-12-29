@@ -8,6 +8,7 @@ import android.view.View;
 import android.webkit.WebView;
 import android.widget.EditText;
 import android.widget.TextView;
+import java.util.concurrent.TimeUnit;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -15,6 +16,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -55,6 +57,36 @@ public class MainActivityTest {
         type("casa.example/p.html"); app.showError("x"); app.findViewById(R.id.change).performClick();
         assertTrue(shows(R.id.address));
         assertEquals("https://casa.example/p.html?tv=1", ((EditText) app.findViewById(R.id.address)).getText().toString());
+    }
+    private String message() { return ((TextView) app.findViewById(R.id.message)).getText().toString(); }
+
+    @Test public void aSlowServerEndsInAMessage() {
+        type("casa.example/p.html");
+        ShadowLooper.idleMainLooper(31, TimeUnit.SECONDS);
+        assertTrue(shows(R.id.retry)); assertEquals(app.getString(R.string.no_connection), message());
+    }
+    @Test public void leavingForAnotherSiteIsExplained() {
+        type("casa.example/p.html");
+        assertTrue(app.refuse("https://www.casa.example/p.html")); assertTrue(message().contains("www.casa.example")); assertTrue(shows(R.id.retry));
+        app.findViewById(R.id.retry).performClick();
+        assertFalse(app.refuse("https://casa.example/auth")); assertFalse(shows(R.id.retry));
+    }
+    @Test public void withoutTvModeThePanelIsNeverShown() {
+        type("casa.example/p.html");
+        app.pageKind("lost"); assertFalse(shows(R.id.web)); assertFalse(shows(R.id.retry)); // first time: opens the address again
+        app.pageKind("lost"); assertFalse(shows(R.id.web)); assertTrue(shows(R.id.retry));
+    }
+    @Test public void anOldBrowserIsExplained() {
+        type("casa.example/p.html"); app.pageKind("old");
+        assertEquals(app.getString(R.string.old_browser), message()); assertTrue(shows(R.id.retry));
+    }
+    @Test public void panelAndLoginPagesAreShown() {
+        type("casa.example/p.html"); app.pageKind("login"); assertTrue(shows(R.id.web)); app.pageKind("tv"); assertTrue(shows(R.id.web));
+    }
+    @Test public void aLateErrorDoesNotInterruptTyping() {
+        type("casa.example/p.html"); app.askAddress(); ((EditText) app.findViewById(R.id.address)).setText("nova.example");
+        app.showError("x"); app.pageKind("tv"); ShadowLooper.idleMainLooper(31, TimeUnit.SECONDS);
+        assertTrue(shows(R.id.address)); assertEquals("nova.example", ((EditText) app.findViewById(R.id.address)).getText().toString());
     }
     @Test public void onlyThePanelsOwnSiteOpens() {
         type("casa.example/p.html");

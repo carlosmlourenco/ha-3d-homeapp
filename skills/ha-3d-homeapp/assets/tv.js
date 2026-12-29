@@ -5,8 +5,10 @@ const H = window.HOUSE, T = HOME3D.text, app = document.getElementById('app'), n
 const CONFIRM = H.confirm || ['garage', 'off', 'clean'];
 let last = null, page = HOME3D.state.page, ask = null, sure = false;
 
-const fit = () => { app.style.transform = `scale(${Math.min(innerWidth/1920, innerHeight/1080)})`; };
-addEventListener('resize', fit); fit();
+// Drawn for 1920 x 1080 and scaled. Whatever is left over on wider or taller screens is used too, so there are no empty bands.
+const fit = () => { const k = Math.min(innerWidth/1920, innerHeight/1080); app.style.width = innerWidth/k+'px'; app.style.height = innerHeight/k+'px'; app.style.transform = `scale(${k})`; };
+const mark = () => { document.documentElement.dataset.page = HOME3D.state.page; };
+addEventListener('resize', fit); fit(); mark();
 main.tabIndex = -1;
 
 const shown = e => !e.disabled && e.getClientRects().length > 0;
@@ -17,6 +19,7 @@ const zone = () => ask || (main.contains(document.activeElement) ? main : nav);
 
 // The panel rebuilds its buttons whenever data arrives: put the focus back on the same one.
 const restore = () => {
+ mark(); if (ask && !ask.still()) return close(); // the garage opened by itself, say: the question no longer fits
  if (HOME3D.state.page != page) { page = HOME3D.state.page; main.scrollTop = 0; }
  const a = document.activeElement; if (a && a != document.body && a.isConnected) return;
  go(list(ask || app).find(e => key(e) == last) || (ask ? list(ask)[0] : here()));
@@ -24,15 +27,15 @@ const restore = () => {
 addEventListener('focusin', e => { if (e.target.matches('button') && !(ask && !ask.contains(e.target))) last = key(e.target); });
 new MutationObserver(restore).observe(app, {childList:true, subtree:true});
 
-const close = () => { if (!ask) return false; const b = ask.button; ask.remove(); ask = null; last = b; restore(); return true; };
+const close = () => { if (!ask) return false; const b = ask.button; clearTimeout(ask.timer); ask.remove(); ask = null; last = b; restore(); return true; };
 function question(b) {
  const what = b.textContent, k = key(b); ask = document.createElement('div'); ask.className = 'ask'; ask.button = k;
  ask.setAttribute('role', 'alertdialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'askt');
  ask.innerHTML = '<div><h2 id="askt"></h2><p><button data-c="no"></button><button data-c="yes"></button></p></div>';
  const [no, yes] = ask.querySelectorAll('button'); ask.querySelector('h2').textContent = what + '?'; no.textContent = T.cancel; yes.textContent = T.confirm;
- // If the button changed meanwhile (the garage opened by itself, say), the answer no longer fits the question.
- ask.yes = () => { close(); const now = list(main).find(e => key(e) == k); if (now && now.textContent == what) { sure = true; try { now.click(); } finally { sure = false; } } };
- app.append(ask); go(no);
+ ask.still = () => list(main).find(e => key(e) == k && e.textContent == what);
+ ask.yes = () => { const now = ask.still(); close(); if (now) { sure = true; try { now.click(); } finally { sure = false; } } };
+ ask.timer = setTimeout(close, 30000); app.append(ask); go(no);
 }
 addEventListener('click', e => {
  const b = e.target.closest && e.target.closest('button'); if (sure || !b) return;

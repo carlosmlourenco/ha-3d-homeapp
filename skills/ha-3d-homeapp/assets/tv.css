@@ -142,6 +142,7 @@ html[data-look=soft] header,html[data-look=soft] aside{border:0}
 html[data-look=soft] .card,html[data-look=soft] .lamp,html[data-look=soft] aside button,html[data-look=soft] .acts button,html[data-look=soft] .ask button,html[data-look=soft] .ask>div{border-radius:16px;border-color:transparent}
 html[data-look=soft] .modes button,html[data-look=soft] .seg,html[data-look=soft] .seg button{border-radius:11px;border-color:transparent}
 html[data-look=soft] .modes button,html[data-look=soft] .ask button{background:var(--line)}
+html[data-look=soft] .room.on .modes button:not([aria-pressed=true]){background:var(--panel)}
 html[data-look=soft] .seg{background:var(--panel)}
 html[data-look=soft] .seg [aria-pressed=true]{background:var(--line);color:var(--ink)}
 html[data-look=soft] .acts button{background:none}
